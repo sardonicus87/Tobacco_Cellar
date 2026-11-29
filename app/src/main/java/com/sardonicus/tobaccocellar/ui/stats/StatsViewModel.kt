@@ -526,7 +526,8 @@ private fun convertWeight(tinQuantity: Double, unit: String, quantityOption: Qua
             when (unit) {
                 "oz" -> tinQuantity
                 "lbs" -> tinQuantity * 16
-                "grams" -> tinQuantity / 28.3495
+                "g" -> tinQuantity / 28.3495
+                "kg" -> tinQuantity * 35.274
                 else -> 0.0
             }
         }
@@ -534,7 +535,8 @@ private fun convertWeight(tinQuantity: Double, unit: String, quantityOption: Qua
             when (unit) {
                 "oz" -> tinQuantity * 28.3495
                 "lbs" -> tinQuantity * 453.592
-                "grams" -> tinQuantity
+                "g" -> tinQuantity
+                "kg" -> tinQuantity * 1000
                 else -> 0.0
             }
         }
