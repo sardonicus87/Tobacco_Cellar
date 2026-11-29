@@ -128,18 +128,24 @@ fun QuickStatsSection(
                 filteredStats.favoriteCount, filteredStats.dislikedCount, filteredStats.totalQuantity,
                 filteredStats.estimatedWeight, filteredStats.totalZeroQuantity, filteredStats.totalOpened,
                 showFavDis)
-            key(selectionKey()) { SelectionContainer(Modifier.weight(1f).onFocusChanged { selectionFocused(it.isFocused) }
+            key(selectionKey()) { SelectionContainer(Modifier
+                .weight(1f)
+                .onFocusChanged { selectionFocused(it.isFocused) }
             ) {
                 Text(
                     text = rawText,
-                    modifier = Modifier.weight(1f).padding(bottom = 12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(bottom = 12.dp),
                     autoSize = TextAutoSize.StepBased(11.sp, 15.sp),
                     textAlign = TextAlign.Start,
                     softWrap = false
                 )
             } }
             Spacer(Modifier.width(32.dp))
-            key(selectionKey()) { SelectionContainer(Modifier.weight(1f).onFocusChanged { selectionFocused(it.isFocused) }
+            key(selectionKey()) { SelectionContainer(Modifier
+                .weight(1f)
+                .onFocusChanged { selectionFocused(it.isFocused) }
             ) {
                 Text(
                     text = filteredText,
@@ -199,7 +205,9 @@ fun QuickStatsSection(
                 Icon(
                     painter = painterResource(id = if (iconExpanded) R.drawable.double_up else R.drawable.double_down),
                     contentDescription = "collapse",
-                    modifier = Modifier.padding(horizontal = 4.dp).size(18.dp),
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .size(18.dp),
                     tint = LocalContentColor.current.copy(alpha = 0.5f)
                 )
                 HorizontalDivider(Modifier.weight(1f), 1.dp)
@@ -232,7 +240,7 @@ private fun buildBroadStats(
     val openedStr = totalOpened?.let { stringResource(R.string.stats_opened_v2, it) }
 
     return remember(blendsCount, brandsCount, averageRating, favoriteCount, dislikedCount,
-        totalQuantity, estimatedWeight, totalZeroQuantity, totalOpened) {
+        totalQuantity, estimatedWeight, totalZeroQuantity, totalOpened, showFavDis) {
         buildString { append(blendsBrands); if (!avgRatingStr.isNullOrBlank()) append("\n")
             .append(avgRatingStr); if (favDisStr != null) append("\n").append(favDisStr)
             append("\n").append(totalTinsStr).append("\n").append(estWeightStr).append("\n")
