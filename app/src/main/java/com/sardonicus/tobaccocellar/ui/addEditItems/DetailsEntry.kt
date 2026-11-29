@@ -521,9 +521,9 @@ fun DetailsEntry(
                         horizontalArrangement = spacedBy(2.dp, Alignment.CenterHorizontally)
                     ) {
                         val tooltipState = rememberTooltipState(isPersistent = true)
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val hovered by interactionSource.collectIsHoveredAsState()
-                        val pressed by interactionSource.collectIsPressedAsState()
+                        val syncSource = remember { MutableInteractionSource() }
+                        val hovered by syncSource.collectIsHoveredAsState()
+                        val pressed by syncSource.collectIsPressedAsState()
                         val width = LocalWindowInfo.current.containerDpSize.width
 
                         LaunchedEffect(tooltipState.isVisible) {
@@ -563,11 +563,8 @@ fun DetailsEntry(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = spacedBy(2.dp, Alignment.CenterHorizontally),
                                 modifier = Modifier
-                                    .hoverable(interactionSource)
-                                    .clickable(
-                                        interactionSource,
-                                        null
-                                    ) { onValueChange(itemDetails.copy(syncTins = !itemDetails.syncTins)) }
+                                    .hoverable(syncSource)
+                                    .clickable(syncSource, null) { onValueChange(itemDetails.copy(syncTins = !itemDetails.syncTins)) }
                             ) {
                                 val coroutineScope = rememberCoroutineScope()
                                 if (LanguageState.isRtl) {
@@ -576,10 +573,7 @@ fun DetailsEntry(
                                         modifier = Modifier
                                             .fillMaxHeight()
                                             .width(40.dp)
-                                            .clickable(
-                                                interactionSource,
-                                                null
-                                            ) { coroutineScope.launch { tooltipState.show() } }
+                                            .clickable(syncSource, null) { coroutineScope.launch { tooltipState.show() } }
                                     ) {
                                         Image(
                                             painter = painterResource(id = R.drawable.help_outline),
@@ -595,6 +589,7 @@ fun DetailsEntry(
                                         onCheckedChange = { onValueChange(itemDetails.copy(syncTins = it)) },
                                         size = 34.dp,
                                         checkedIcon = R.drawable.check_box_24,
+                                        interactionSource = syncSource,
                                         uncheckedIcon = R.drawable.check_box_outline_24
                                     )
                                     Text(
@@ -621,6 +616,7 @@ fun DetailsEntry(
                                         onCheckedChange = { onValueChange(itemDetails.copy(syncTins = it)) },
                                         size = 34.dp,
                                         checkedIcon = R.drawable.check_box_24,
+                                        interactionSource = syncSource,
                                         uncheckedIcon = R.drawable.check_box_outline_24
                                     )
                                     Box(
@@ -628,10 +624,7 @@ fun DetailsEntry(
                                         modifier = Modifier
                                             .fillMaxHeight()
                                             .width(40.dp)
-                                            .clickable(
-                                                interactionSource,
-                                                null
-                                            ) { coroutineScope.launch { tooltipState.show() } }
+                                            .clickable(syncSource, null) { coroutineScope.launch { tooltipState.show() } }
                                     ) {
                                         Image(
                                             painter = painterResource(id = R.drawable.help_outline),
@@ -681,9 +674,12 @@ fun DetailsEntry(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val favSource = remember { MutableInteractionSource() }
+            val disSource = remember { MutableInteractionSource() }
+            val favClick = { onValueChange(itemDetails.copy(favorite = !itemDetails.favorite, disliked = false)) }
+            val disClick = { onValueChange(itemDetails.copy(favorite = false, disliked = !itemDetails.disliked)) }
             Row(
-                modifier = Modifier
-                    .clickable(null, null) { onValueChange(itemDetails.copy(favorite = !itemDetails.favorite)) },
+                modifier = Modifier.clickable(favSource, null) { favClick() },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -693,21 +689,18 @@ fun DetailsEntry(
                 )
                 CustomCheckbox(
                     checked = itemDetails.favorite,
-                    onCheckedChange = {
-                        if (itemDetails.favorite) { onValueChange(itemDetails.copy(favorite = it)) }
-                        else { onValueChange(itemDetails.copy(favorite = it, disliked = false)) }
-                    },
+                    onCheckedChange = { favClick() },
                     checkedIcon = R.drawable.heart_filled_24,
                     uncheckedIcon = R.drawable.heart_outline_24,
                     size = 34.dp,
+                    interactionSource = favSource,
                     colors = IconButtonDefaults.iconToggleButtonColors(
                         checkedContentColor = LocalCustomColors.current.favHeart,
                     )
                 )
             }
             Row(
-                modifier = Modifier
-                    .clickable(null, null) { onValueChange(itemDetails.copy(disliked = !itemDetails.disliked)) },
+                modifier = Modifier.clickable(disSource, null) { disClick() },
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -717,13 +710,11 @@ fun DetailsEntry(
                 )
                 CustomCheckbox(
                     checked = itemDetails.disliked,
-                    onCheckedChange = {
-                        if (itemDetails.disliked) { onValueChange(itemDetails.copy(disliked = it)) }
-                        else { onValueChange(itemDetails.copy(disliked = it, favorite = false)) }
-                    },
+                    onCheckedChange = { disClick() },
                     checkedIcon = R.drawable.heartbroken_filled_24,
                     uncheckedIcon = R.drawable.heartbroken_outlined_24,
                     size = 34.dp,
+                    interactionSource = disSource,
                     colors = IconButtonDefaults.iconToggleButtonColors(
                         checkedContentColor = LocalCustomColors.current.disHeart,
                     )
@@ -732,14 +723,13 @@ fun DetailsEntry(
         }
 
         // Production Status //
+        val prodSource = remember { MutableInteractionSource() }
+        val prodClick = { onValueChange(itemDetails.copy(inProduction = !itemDetails.inProduction)) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 12.dp)
-                .clickable(
-                    null,
-                    null
-                ) { onValueChange(itemDetails.copy(inProduction = !itemDetails.inProduction)) },
+                .clickable(prodSource, null) { prodClick() },
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -752,6 +742,7 @@ fun DetailsEntry(
                 onCheckedChange = { onValueChange(itemDetails.copy(inProduction = it)) },
                 checkedIcon = R.drawable.check_box_24,
                 size = 34.dp,
+                interactionSource = prodSource,
                 uncheckedIcon = R.drawable.check_box_outline_24
             )
         }

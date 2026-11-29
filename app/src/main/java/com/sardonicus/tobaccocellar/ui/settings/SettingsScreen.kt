@@ -507,11 +507,12 @@ private fun <T> SelectionDialog(
                 )
             }
             options.forEach { option ->
+                val source = remember { MutableInteractionSource() }
                 val enabled = optionEnabled(option)
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(25))
-                        .clickable(enabled = enabled) { onOptionSelected(option) }
+                        .clickable(source, null, enabled) { onOptionSelected(option) }
                         .padding(end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.Start)
@@ -520,6 +521,7 @@ private fun <T> SelectionDialog(
                         selected = selectedOption == option,
                         onClick = null,
                         enabled = enabled,
+                        interactionSource = source,
                         modifier = Modifier.size(36.dp)
                     )
                     Text(
@@ -564,7 +566,8 @@ private fun SwitchToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             text = stringResource(R.string.off_v2),
             fontSize = 14.sp,
             fontWeight = if (!checked) FontWeight.SemiBold else FontWeight.Normal,
-            color = LocalContentColor.current.copy(alpha = offAlpha)
+            color = LocalContentColor.current.copy(alpha = offAlpha),
+            modifier = Modifier.clickable(null, null) { if (checked) onCheckedChange(false) }
         )
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 20.dp) {
             Switch(
@@ -579,7 +582,8 @@ private fun SwitchToggle(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
             text = stringResource(R.string.on_v2),
             fontSize = 14.sp,
             fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal,
-            color = LocalContentColor.current.copy(alpha = onAlpha)
+            color = LocalContentColor.current.copy(alpha = onAlpha),
+            modifier = Modifier.clickable(null, null) { if (!checked) onCheckedChange(true) }
         )
     }
 }

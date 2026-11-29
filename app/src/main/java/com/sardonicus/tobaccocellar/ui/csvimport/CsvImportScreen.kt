@@ -916,7 +916,7 @@ private fun LabeledCheckbox(
         modifier = modifier
             .padding(start = 1.dp)
             .height(24.dp)
-            .clickable(null, null, enabled) { onCheckedChange?.invoke(!checked) },
+            .clickable(interactionSource, null, enabled) { onCheckedChange?.invoke(!checked) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {

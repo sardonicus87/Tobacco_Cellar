@@ -838,9 +838,14 @@ fun BulkEditing(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val favSource = remember { MutableInteractionSource() }
+                        val favClick = { onValueChange(editingState.copy(favorite = !editingState.favorite, disliked = false)) }
+                        val disSource = remember { MutableInteractionSource() }
+                        val disClick = { onValueChange(editingState.copy(favorite = false, disliked = !editingState.disliked)) }
                         // Favorite
                         Row(
-                            modifier = Modifier.padding(0.dp),
+                            modifier = Modifier.padding(0.dp)
+                                .clickable(favSource, null, editingState.favoriteDisSelected) { favClick() },
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -855,15 +860,7 @@ fun BulkEditing(
                             )
                             CustomCheckbox(
                                 checked = editingState.favorite,
-                                onCheckedChange = {
-                                    if (editingState.favorite) {
-                                        onValueChange(editingState.copy(favorite = it))
-                                    } else {
-                                        onValueChange(
-                                            editingState.copy(favorite = it, disliked = false)
-                                        )
-                                    }
-                                },
+                                onCheckedChange = { favClick() },
                                 checkedIcon = R.drawable.heart_filled_24,
                                 uncheckedIcon = R.drawable.heart_outline_24,
                                 modifier = Modifier.padding(0.dp),
@@ -871,12 +868,15 @@ fun BulkEditing(
                                 colors = IconButtonDefaults.iconToggleButtonColors(
                                     checkedContentColor = LocalCustomColors.current.favHeart
                                 ),
+                                interactionSource = favSource,
                                 enabled = editingState.favoriteDisSelected
                             )
                         }
                         // Disliked
                         Row(
-                            modifier = Modifier.padding(0.dp),
+                            modifier = Modifier
+                                .padding(0.dp)
+                                .clickable(disSource, null, editingState.favoriteDisSelected) { disClick() },
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -891,21 +891,14 @@ fun BulkEditing(
                             )
                             CustomCheckbox(
                                 checked = editingState.disliked,
-                                onCheckedChange = {
-                                    if (editingState.disliked) {
-                                        onValueChange(editingState.copy(disliked = it))
-                                    } else {
-                                        onValueChange(
-                                            editingState.copy(disliked = it, favorite = false)
-                                        )
-                                    }
-                                },
+                                onCheckedChange = { disClick() },
                                 checkedIcon = R.drawable.heartbroken_filled_24,
                                 uncheckedIcon = R.drawable.heartbroken_outlined_24,
                                 size = 34.dp,
                                 colors = IconButtonDefaults.iconToggleButtonColors(
                                     checkedContentColor = LocalCustomColors.current.disHeart,
                                 ),
+                                interactionSource = disSource,
                                 enabled = editingState.favoriteDisSelected
                             )
                         }
@@ -917,9 +910,13 @@ fun BulkEditing(
                         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val prodSource = remember { MutableInteractionSource() }
+                        val prodClick = { onValueChange(editingState.copy(inProduction = !editingState.inProduction)) }
                         Text(
                             text = stringResource(R.string.in_production_v2),
-                            modifier = Modifier.offset(x = 0.dp, y = 1.dp),
+                            modifier = Modifier
+                                .offset(x = 0.dp, y = 1.dp)
+                                .clickable(prodSource, null, editingState.productionSelected) { prodClick() },
                             color =
                                 if (!editingState.productionSelected) LocalContentColor.current.copy(alpha = 0.50f)
                                 else LocalContentColor.current
@@ -930,6 +927,7 @@ fun BulkEditing(
                             checkedIcon = R.drawable.check_box_24,
                             uncheckedIcon = R.drawable.check_box_outline_24,
                             size = 34.dp,
+                            interactionSource = prodSource,
                             enabled = editingState.productionSelected
                         )
                     }
@@ -940,9 +938,13 @@ fun BulkEditing(
                         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val syncSource = remember { MutableInteractionSource() }
+                        val syncClick = { onValueChange(editingState.copy(syncTins = !editingState.syncTins)) }
                         Text(
                             text = stringResource(R.string.sync_q_v2).toLtr(),
-                            modifier = Modifier.offset(x = 0.dp, y = 1.dp),
+                            modifier = Modifier
+                                .offset(x = 0.dp, y = 1.dp)
+                                .clickable(syncSource, null, editingState.syncTinsSelected) { syncClick() },
                             color = if (!editingState.syncTinsSelected) LocalContentColor.current.copy(alpha = 0.50f) else LocalContentColor.current
                         )
                         CustomCheckbox(
@@ -952,6 +954,7 @@ fun BulkEditing(
                             uncheckedIcon = R.drawable.check_box_outline_24,
                             modifier = Modifier.padding(0.dp),
                             size = 34.dp,
+                            interactionSource = syncSource,
                             enabled = editingState.syncTinsSelected
                         )
                     }
@@ -999,13 +1002,16 @@ private fun RowLabel(
     modifier: Modifier = Modifier,
     maxLines: Int = 1
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
-        modifier = modifier.heightIn(min = 42.dp),
+        modifier = modifier
+            .heightIn(min = 42.dp)
+            .clickable(interactionSource, null) { onCheckedChange(!checked) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 1.dp) {
-            Checkbox(checked, onCheckedChange, Modifier.padding(start = 2.dp))
+            Checkbox(checked, onCheckedChange, Modifier.padding(start = 2.dp), interactionSource = interactionSource)
         }
 
         val style = LocalTextStyle.current

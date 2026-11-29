@@ -39,12 +39,13 @@ fun CheckboxWithLabel(
     fontColor: Color = LocalContentColor.current,
     colors: CheckboxColors = CheckboxDefaults.colors(),
     allowResize: Boolean = false,
-    interactionSource: MutableInteractionSource? = remember { MutableInteractionSource() }
+    interactionSource: MutableInteractionSource? = null
 ) {
+    val interactionSource = interactionSource ?: remember { MutableInteractionSource() }
     Row(
         modifier = modifier
             .height(height)
-            .clickable(null, null, enabled) { onCheckedChange(!checked) },
+            .clickable(interactionSource, null, enabled) { onCheckedChange(!checked) },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Start
     ) {
