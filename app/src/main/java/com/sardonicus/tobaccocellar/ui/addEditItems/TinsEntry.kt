@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +51,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -881,44 +883,33 @@ private fun IndividualTin(
                 }
 
                 // Finished //
+                val finishedSource = remember { MutableInteractionSource() }
+                val disabled = tinDetails.openDate != null && tinDetails.openDate > System.currentTimeMillis()
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.Top
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .clickable(finishedSource, null, !disabled) { onTinValueChange(tinDetails.copy(finished = !tinDetails.finished)) },
+                    horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val disabled = tinDetails.openDate != null && tinDetails.openDate > System.currentTimeMillis()
                     SideEffect(disabled) {
                         if (disabled) { onTinValueChange(tinDetails.copy(finished = false)) }
                     }
-                    Spacer(Modifier.weight(1f))
-                    Spacer(Modifier.weight(1f))
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clickable(null, null, !disabled) {
-                                onTinValueChange(tinDetails.copy(finished = !tinDetails.finished))
-                            },
-                        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-                        Text(
-                            text = stringResource(R.string.finished_v2),
-                            modifier = Modifier
-                                .offset(x = 0.dp, y = 1.dp)
-                                .alpha(if (disabled) 0.5f else 1f),
-                            fontSize = 14.sp,
-                        )
-                        CustomCheckbox(
-                            checked = tinDetails.finished,
-                            onCheckedChange = { onTinValueChange(tinDetails.copy(finished = it)) },
-                            size = 22.dp,
-                            checkedIcon = R.drawable.check_box_24,
-                            uncheckedIcon = R.drawable.check_box_outline_24,
-                            enabled = !disabled,
-                            modifier = Modifier
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.finished_v2),
+                        modifier = Modifier.alpha(if (disabled) 0.5f else 1f).offset(y = 1.dp),
+                        fontSize = 14.sp,
+                    )
+                    CustomCheckbox(
+                        checked = tinDetails.finished,
+                        onCheckedChange = { onTinValueChange(tinDetails.copy(finished = it)) },
+                        size = 22.dp,
+                        checkedIcon = R.drawable.check_box_24,
+                        uncheckedIcon = R.drawable.check_box_outline_24,
+                        enabled = !disabled,
+                        interactionSource = finishedSource,
+                        modifier = Modifier.padding(end = 12.dp).clip(CircleShape).indication(finishedSource, ripple())
+                    )
                 }
             }
         } else {
