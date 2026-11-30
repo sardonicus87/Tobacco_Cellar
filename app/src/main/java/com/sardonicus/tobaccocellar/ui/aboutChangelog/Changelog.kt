@@ -14,6 +14,35 @@ val changelogEntries = listOf(
     ),
 
     ChangelogEntryData(
+        versionCode = 70,
+        versionNumber = "6.0.2",
+        buildDate = "29 Nov, 2026",
+        improvements = listOf(
+            "Rating filter improvements: when entering a range, if nothing would be returned by " +
+                    "the range, the last entered value is bumped to the next closest rating to the " +
+                    "one that was entered (low bumps down or high bumps up, depending on which was " +
+                    "entered last).",
+            "Further improved some elements UI adaptability: filter chip rows in Filtering sheet/" +
+                    "pane \"Match\" setting options are enforced single line and the match label " +
+                    "removed to allow more space.",
+            "RTL Text: more texts get isolated parts in right-to-left layouts to render in the " +
+                    "correct RTL order when the text is LTR (like English language words/phrases).",
+            "Add/Edit Screen Notes entry: now possible to add the same word on a consecutive " +
+                    "line that the previous ended with (with no punctuation). A fix was in place " +
+                    "for some device keyboards duplicating the last word of a line when entering a " +
+                    "new line (if no punctuation) which automatically deleted the duplicated word, " +
+                    "but meant an immediate new line couldn't start with the same word that the " +
+                    "previous ended with. Now they can (not that anyone probably was trying to do this anyway).",
+            "Various other UI/UX tweaks/fixes and performance/stability improvements."
+        ),
+        bugFixes = listOf(
+            "Stats Screen: fixed some loading issues in the \"Quick Stats\" section as well as a " +
+                    "calculation bug that did not return the correct estimated weight when tins " +
+                    "used grams units."
+        )
+    ),
+
+    ChangelogEntryData(
         versionCode = 69,
         versionNumber = "6.0.1",
         buildDate = "17 Nov, 2026",

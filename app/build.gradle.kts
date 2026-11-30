@@ -15,13 +15,14 @@ kotlin {
 
     android {
         compileSdk = 37
+        compileSdkMinor = 2
 
         defaultConfig {
             applicationId = "com.sardonicus.tobaccocellar"
             minSdk = 26
             targetSdk = 37
-            versionCode = 69
-            versionName = "6.0.1"
+            versionCode = 70
+            versionName = "6.0.2"
 
             vectorDrawables { useSupportLibrary = true }
         }
