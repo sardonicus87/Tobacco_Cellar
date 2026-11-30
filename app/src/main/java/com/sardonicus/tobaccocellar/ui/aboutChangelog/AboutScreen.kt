@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,16 +45,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -66,7 +70,6 @@ import com.sardonicus.tobaccocellar.R
 import com.sardonicus.tobaccocellar.data.TobaccoDatabase
 import com.sardonicus.tobaccocellar.ui.theme.LocalCustomColors
 import com.sardonicus.tobaccocellar.ui.theme.primaryContainerLight
-import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.LanguageState
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.toLtr
 
 @Composable
@@ -140,7 +143,11 @@ fun AboutScreen(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .background(primaryContainerLight, CircleShape)
-                            .border(3.dp, if (LocalCustomColors.current.isLightTheme) Color(0xFF323232) else Color.Transparent, CircleShape)
+                            .border(
+                                3.dp,
+                                if (LocalCustomColors.current.isLightTheme) Color(0xFF323232) else Color.Transparent,
+                                CircleShape
+                            )
                             .padding(16.dp)
                             .size(80.dp)
                     )
@@ -291,6 +298,7 @@ private fun ExternalLink(
         horizontalArrangement = Arrangement.spacedBy((-0.5).dp, Alignment.Start),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        val height = with(LocalDensity.current) { 15.sp.toDp() }
         Text(
             text = text,
             modifier = Modifier.offset(y = 0.6.dp),
@@ -301,13 +309,11 @@ private fun ExternalLink(
             maxLines = 1,
             color = MaterialTheme.colorScheme.primary
         )
-        Text(
-            text = if (LanguageState.isRtl) "↖" else "↗",
-            modifier = Modifier,
-            fontWeight = FontWeight.Medium,
-            fontSize = 15.sp,
-            lineHeight = 1.em,
-            color = MaterialTheme.colorScheme.primary
+        Icon(
+            imageVector = ImageVector.vectorResource(R.drawable.external_link),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.height(height)
         )
     }
 }
