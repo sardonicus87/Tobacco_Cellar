@@ -1046,7 +1046,7 @@
         accessed, let alone shared. Database sync data is the only data transferred. Neither I nor
         any other third-parties cannot access any of your data. The app likewise has no access to any
         of your account or personal data, it has access only to its own app-specific folder.</string>
-    <string name="help_multi7_v2">Please see the %1$s↗ and %2$s↗ for more details.</string>
+    <string name="help_multi7_v3">Please see the %1$s and %2$s for more details.</string>
     <string name="help_multi8_v2">How It Works</string>
     <string name="help_multi9_v2">All Google accounts have a Google Drive associated with them
         (regardless of whether you’ve ever used it). This device sync option will request access to

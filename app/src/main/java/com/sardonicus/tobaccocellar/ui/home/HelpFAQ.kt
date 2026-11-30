@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +56,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
@@ -68,6 +72,7 @@ import androidx.compose.ui.window.Popup
 import com.sardonicus.tobaccocellar.CellarTopAppBar
 import com.sardonicus.tobaccocellar.R
 import com.sardonicus.tobaccocellar.ui.theme.LocalCustomColors
+import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.rtlIsolate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -644,53 +649,51 @@ private fun MultiSync(
 
         val privacy = stringResource(R.string.privacy_policy_v2)
         val data = stringResource(R.string.manage_data_v2)
-        val text = stringResource(R.string.help_multi7_v2, privacy, data)
+        val text = stringResource(R.string.help_multi7_v3, privacy.rtlIsolate(), data.rtlIsolate())
+        val privacyStart = text.indexOf(privacy)
+        val privacyEnd = privacyStart + privacy.length
+        val dataStart = text.indexOf(data)
+        val dataEnd = dataStart + data.length
 
         val uriHandler = LocalUriHandler.current
         val hapticFeedback = LocalHapticFeedback.current
         var pressedRange by remember { mutableStateOf<TextRange?>(null) }
 
         val annotatedString = buildAnnotatedString {
-            append(text)
-            val privacyStart = text.indexOf(privacy)
-            val privacyEnd = privacyStart + privacy.length
-            val dataStart = text.indexOf(data)
-            val dataEnd = dataStart + data.length
+            if (privacyStart != -1 && dataStart != -1) {
+                append(text.substring(0, privacyStart))
+                pushStringAnnotation(
+                    tag = "URL",
+                    annotation = "https://www.tobacco-cellar.com/privacy-policy"
+                )
+                pushStyle(
+                    style = SpanStyle(
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = TextDecoration.Underline,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
+                append(privacy); pop(); pop()
+                appendInlineContent("linkIcon", "↗")
 
-            if (privacyStart != -1) {
-                addStringAnnotation(
+                append(text.substring(privacyEnd, dataStart))
+
+                pushStringAnnotation(
                     tag = "URL",
-                    annotation = "https://www.tobacco-cellar.com/privacy-policy",
-                    start = privacyStart,
-                    end = privacyEnd
+                    annotation = "https://www.tobacco-cellar.com/managing-data"
                 )
-                addStyle(
+                pushStyle(
                     style = SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline,
                         fontWeight = FontWeight.SemiBold
-                    ),
-                    start = privacyStart,
-                    end = privacyEnd
+                    )
                 )
-            }
-            if (dataStart != -1) {
-                addStringAnnotation(
-                    tag = "URL",
-                    annotation = "https://www.tobacco-cellar.com/managing-data",
-                    start = dataStart,
-                    end = dataEnd
-                )
-                addStyle(
-                    style = SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        textDecoration = TextDecoration.Underline,
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    start = dataStart,
-                    end = dataEnd
-                )
-            }
+                append(data); pop(); pop()
+                appendInlineContent("linkIcon", "↗")
+
+                append(text.substring(dataEnd))
+            } else { append(text) }
 
             pressedRange?.let {
                 addStyle(
@@ -702,6 +705,22 @@ private fun MultiSync(
                 )
             }
         }
+        val inlineMap = mapOf(
+            "linkIcon" to InlineTextContent(
+                placeholder = Placeholder(
+                    width = 16.sp,
+                    height = 16.sp,
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.external_link),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize().padding(start = 2.dp),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        )
 
         var pressedUrl by remember { mutableStateOf<String?>(null) }
         var tooltipPosition by remember { mutableStateOf(IntOffset.Zero) }
@@ -711,6 +730,7 @@ private fun MultiSync(
         Box {
             Text(
                 text = annotatedString,
+                inlineContent = inlineMap,
                 softWrap = true,
                 onTextLayout = { layoutResult = it },
                 modifier = Modifier
