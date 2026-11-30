@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.requiredWidthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -70,6 +73,7 @@ import com.sardonicus.tobaccocellar.R
 import com.sardonicus.tobaccocellar.data.TobaccoDatabase
 import com.sardonicus.tobaccocellar.ui.theme.LocalCustomColors
 import com.sardonicus.tobaccocellar.ui.theme.primaryContainerLight
+import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.rtlIsolate
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.toLtr
 
 @Composable
@@ -229,45 +233,45 @@ fun AboutScreen(
 
                 // Changelog and links
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.Top)
                 ) {
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(
-                            30.dp,
-                            Alignment.CenterHorizontally
-                        ),
+                            .fillMaxWidth()
+                            .widthIn(max = 400.dp),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = stringResource(R.string.changelog_title_v2),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .clickable(
-                                    indication = LocalIndication.current,
-                                    interactionSource = null
-                                ) { navigateToChangelog() }
+                                .clickable(null, LocalIndication.current) { navigateToChangelog() }
                                 .padding(10.dp, 6.dp),
                             fontWeight = FontWeight.Medium,
-                            fontSize = 15.sp,
+                            autoSize = TextAutoSize.StepBased(13.sp, 15.sp),
                             lineHeight = 1.em,
                             color = MaterialTheme.colorScheme.primary
                         )
+                        Spacer(Modifier.weight(1f).requiredWidthIn(min = 15.dp))
                         ExternalLink(stringResource(R.string.website_v2), "http://www.tobacco-cellar.com")
+                        Spacer(Modifier.weight(1f).requiredWidthIn(min = 15.dp))
                         ExternalLink("Play Store", "https://play.google.com/store/apps/details?id=com.sardonicus.tobaccocellar")
                     }
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(30.dp, Alignment.CenterHorizontally),
+                            .fillMaxWidth()
+                            .widthIn(max = 400.dp),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Spacer(Modifier.weight(1f).requiredWidthIn(min = 15.dp))
                         ExternalLink(stringResource(R.string.privacy_policy_v2), "http://www.tobacco-cellar.com/privacy-policy")
+                        Spacer(Modifier.weight(1f).requiredWidthIn(min = 15.dp))
                         ExternalLink(stringResource(R.string.manage_data_v2), "http://www.tobacco-cellar.com/managing-data")
+                        Spacer(Modifier.weight(1f).requiredWidthIn(min = 15.dp))
                     }
                 }
 
@@ -293,18 +297,19 @@ private fun ExternalLink(
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
                 uriHandler.openUri(url)
             }
-            .padding(vertical = 6.dp)
-            .padding(start = 10.dp, end = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy((-0.5).dp, Alignment.Start),
+            .padding(10.dp, 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.Start),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val height = with(LocalDensity.current) { 15.sp.toDp() }
+        val density = LocalDensity.current
+        var height = remember { with(density) { 15.sp.toDp() } }
         Text(
-            text = text,
+            text = text.rtlIsolate(),
             modifier = Modifier.offset(y = 0.6.dp),
             textDecoration = TextDecoration.Underline,
             fontWeight = FontWeight.Medium,
-            fontSize = 15.sp,
+            autoSize = TextAutoSize.StepBased(13.sp, 15.sp),
+            onTextLayout = { height = with(density) { it.size.height.toDp() } },
             lineHeight = 1.em,
             maxLines = 1,
             color = MaterialTheme.colorScheme.primary
@@ -313,7 +318,7 @@ private fun ExternalLink(
             imageVector = ImageVector.vectorResource(R.drawable.external_link),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.height(height)
+            modifier = Modifier.requiredHeight(height)
         )
     }
 }
