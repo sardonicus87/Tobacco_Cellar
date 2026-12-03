@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,21 +43,26 @@ class StatsViewModel(
     private val unassignedLabel = getLocalizedContext(app).safeString(R.string.unassigned_v2)
     private val noneAssignedLabel = getLocalizedContext(app).safeString(R.string.none_assigned_v2)
 
+    val quantityState = combine(
+        preferencesRepo.quantityOption,
+        preferencesRepo.tinOzConversionRate,
+        preferencesRepo.tinGramsConversionRate
+    ) { option, oz, grams ->
+        val quantityRemap = when (option) {
+            QuantityOption.TINS -> if (isMetricLocale()) QuantityOption.GRAMS else QuantityOption.OUNCES
+            else -> option
+        }
+        QuantityState(quantityRemap, oz, grams)
+    }.flowOn(Dispatchers.Default).distinctUntilChanged()
+
     /** Raw stats */
     @Suppress("UNCHECKED_CAST")
     val rawStats: StateFlow<RawStats> = combine (
         filterViewModel.everythingFlow,
         filterViewModel.ratingsExist,
-        preferencesRepo.quantityOption,
-        preferencesRepo.tinOzConversionRate,
-        preferencesRepo.tinGramsConversionRate,
+        quantityState,
         LanguageState.codeFlow
-    ) { array ->
-        val allItems = array[0] as List<ItemsComponentsAndTins>
-        val ratingsExist = array[1] as Boolean
-        val quantityOption = array[2] as QuantityOption
-        val ozRate = array[3] as Double
-        val gramsRate = array[4] as Double
+    ) { allItems, ratingsExist, quantityState, _ ->
 
         val brandSet = mutableSetOf<String>()
         val typeMap = mutableMapOf<String, Int>()
@@ -74,10 +81,6 @@ class StatsViewModel(
         var totalOpened = 0
         var hasTins = false
 
-        val quantityRemap = when (quantityOption) {
-            QuantityOption.TINS -> if (isMetricLocale()) QuantityOption.GRAMS else QuantityOption.OUNCES
-            else -> quantityOption
-        }
         var weightAccumulator = 0.0
 
         for ((item, components, flavoring, tins) in allItems) {
@@ -115,16 +118,16 @@ class StatsViewModel(
                     if (openDate != null) totalOpened++
 
                     if (unit.isBlank()) allValid = false
-                    itemTinsWeight += convertWeight(tinQuantity, unit, quantityRemap)
+                    itemTinsWeight += convertWeight(tinQuantity, unit, quantityState.option)
                 }
             }
 
             weightAccumulator +=
                 if (unfinishedCount > 0 && allValid) { itemTinsWeight }
                 else {
-                    when (quantityRemap) {
-                        QuantityOption.OUNCES -> item.quantity * ozRate
-                        QuantityOption.GRAMS -> item.quantity * gramsRate
+                    when (quantityState.option) {
+                        QuantityOption.OUNCES -> item.quantity * quantityState.ozRate
+                        QuantityOption.GRAMS -> item.quantity * quantityState.gramsRate
                         else -> 0.0
                     }
             }
@@ -137,7 +140,7 @@ class StatsViewModel(
             favoriteCount = favoriteCount,
             dislikedCount = dislikedCount,
             totalQuantity = totalQuantity,
-            estimatedWeight = formatWeight(quantityRemap, weightAccumulator, app),
+            estimatedWeight = formatWeight(quantityState.option, weightAccumulator, app),
             totalZeroQuantity = totalZeroQuantity,
             totalOpened = if (!hasTins) null else totalOpened,
 
@@ -162,18 +165,14 @@ class StatsViewModel(
         filterViewModel.unifiedFilteredItems,
         filterViewModel.unifiedFilteredTins,
         filterViewModel.ratingsExist,
-        preferencesRepo.quantityOption,
-        preferencesRepo.tinOzConversionRate,
-        preferencesRepo.tinGramsConversionRate,
+        quantityState,
         LanguageState.codeFlow
     ) { array ->
         val allItems = array[0] as List<ItemsComponentsAndTins>
         val filteredItems = array[1] as List<ItemsComponentsAndTins>
         val filteredTins = array[2] as List<Tins>
         val ratingsExist = array[3] as Boolean
-        val quantityOption = array[4] as QuantityOption
-        val ozRate = array[5] as Double
-        val gramsRate = array[6] as Double
+        val quantityState = array[4] as QuantityState
 
         val filteredIds = filteredItems.map { it.items.id }.toSet()
         val filteredTinIds = filteredTins.map { it.tinId }.toSet()
@@ -216,10 +215,6 @@ class StatsViewModel(
         var hasTins = false
 
         val relevantTinsWeight = mutableListOf<Tins>()
-        val quantityRemap = when (quantityOption) {
-            QuantityOption.TINS -> if (isMetricLocale()) QuantityOption.GRAMS else QuantityOption.OUNCES
-            else -> quantityOption
-        }
         var weightAccumulator = 0.0
 
         for ((item, components, flavoring, tins) in allItems) {
@@ -289,16 +284,16 @@ class StatsViewModel(
                         containerMapFiltered.increment(tin.container.ifBlank { unassignedLabel })
                         if (tin.openDate != null) totalOpened++
                         if (tin.unit.isBlank()) allValid = false
-                        itemTinsWeight += convertWeight(tin.tinQuantity, tin.unit, quantityRemap)
+                        itemTinsWeight += convertWeight(tin.tinQuantity, tin.unit, quantityState.option)
                     }
                 }
 
                 weightAccumulator += if (unfinishedTinsCount > 0 && allValid) {
                     itemTinsWeight
                 } else {
-                    when (quantityRemap) {
-                        QuantityOption.OUNCES -> item.quantity * ozRate
-                        QuantityOption.GRAMS -> item.quantity * gramsRate
+                    when (quantityState.option) {
+                        QuantityOption.OUNCES -> item.quantity * quantityState.ozRate
+                        QuantityOption.GRAMS -> item.quantity * quantityState.gramsRate
                         else -> 0.0
                     }
                 }
@@ -316,7 +311,7 @@ class StatsViewModel(
             favoriteCount = favoriteCount,
             dislikedCount = dislikedCount,
             totalQuantity = totalQuantity,
-            estimatedWeight = formatWeight(quantityRemap, weightAccumulator, app),
+            estimatedWeight = formatWeight(quantityState.option, weightAccumulator, app),
             totalZeroQuantity = totalZeroQuantity,
             totalOpened = if (!hasTins) null else totalOpened,
 
@@ -387,13 +382,14 @@ class StatsViewModel(
                 )
             )
         }
+            .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope,  SharingStarted.WhileSubscribed(5000), AvailableSections())
 
     init {
         viewModelScope.launch {
             combine(rawStats, filteredStats) { raw, filtered ->
                 raw.rawLoading && filtered.filteredLoading
-            }.collect {
+            }.collectLatest {
                 if (it) { delay(10.milliseconds) }
                 updateLoading(it)
             }
@@ -401,6 +397,13 @@ class StatsViewModel(
     }
 }
 
+
+@Stable
+data class QuantityState(
+    val option: QuantityOption = QuantityOption.GRAMS,
+    val ozRate: Double = 1.75,
+    val gramsRate: Double = 50.0
+)
 
 @Stable
 data class RawStats(
@@ -559,16 +562,10 @@ private fun formatWeight(quantityOption: QuantityOption, totalWeight: Double, ap
     } ?: ""
 }
 
-private fun MutableMap<String, Int>.increment(key: String) {
-    this[key] = (this[key] ?: 0) + 1
-}
+private fun MutableMap<String, Int>.increment(key: String) { this[key] = (this[key] ?: 0) + 1 }
 
-private fun MutableMap<Double, Int>.incrementDist(key: Double) {
-    this[key] = (this[key] ?: 0) + 1
-}
+private fun MutableMap<Double, Int>.incrementDist(key: Double) { this[key] = (this[key] ?: 0) + 1 }
 
 private fun Map<String, Int>.sortByValue(): Map<String, Int> {
-    return this.entries
-        .sortedByDescending { it.value }
-        .associate { it.key to it.value }
+    return this.entries.sortedByDescending { it.value }.associate { it.key to it.value }
 }
