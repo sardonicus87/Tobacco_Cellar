@@ -18,10 +18,12 @@ import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.getLocalizedCo
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.getPluralsForDouble
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.safeQuantityString
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.safeString
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -101,11 +103,8 @@ class DatesViewModel(
                 loading = false,
             )
         }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5000),
-                initialValue = DatesUiState(loading = true)
-            )
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DatesUiState(loading = true))
 
 
     private var trackingJob: Job? = null
