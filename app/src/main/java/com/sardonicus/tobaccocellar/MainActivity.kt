@@ -241,7 +241,7 @@ class MainActivity : AppCompatActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val view = LocalView.current
                 val density = LocalDensity.current
-                LaunchedEffect(view, density) {
+                LaunchedEffect(view, density, Dispatchers.Default) {
                     snapshotFlow { view.rootWindowInsets }
                         .mapNotNull { it }
                         .distinctUntilChanged()
