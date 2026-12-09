@@ -220,7 +220,8 @@ class CsvImportViewModel(
         val mappedUnit = when {
             unit.startsWith("ou") || unit.startsWith("oz") -> "oz"
             unit.startsWith("lb") || unit.startsWith("po") -> "lbs"
-            unit.startsWith("g") -> "grams"
+            unit.startsWith("g") -> "g"
+            unit.startsWith("k") -> "kg"
             else -> ""
         }
 
