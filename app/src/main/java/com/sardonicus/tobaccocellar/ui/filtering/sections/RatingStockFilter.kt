@@ -394,7 +394,7 @@ private fun RatingRangePop(
         combine(
             snapshotFlow { lowString.text.toString().localizedToDouble(min = minRating ?: 0.0, max = compMax) },
             snapshotFlow { highString.text.toString().localizedToDouble(min = compMin, max = maxRating ?: 5.0) }
-        ) { low, high -> low to high }.collectLatest { (low, high) ->
+        ) { low, high -> low to high }.collectLatest { [low, high] ->
             selectedLow = low; selectedHigh = high
         }
     }

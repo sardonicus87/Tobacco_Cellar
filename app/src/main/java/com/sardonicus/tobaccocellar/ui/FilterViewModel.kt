@@ -498,11 +498,11 @@ class FilterViewModel (
                 cellarMetaData.collect {
                     _autoComplete.value = it.autoCompleteData
 
-                    val invalid = _selectionHistory.value.filter { (cat, value) ->
+                    val invalid = _selectionHistory.value.filter { [cat, value] ->
                         isSelectionInvalid(cat, value, it)
                     }
                     if (invalid.isNotEmpty()) {
-                        invalid.forEach { (cat, value) -> removeFilter(cat, value) }
+                        invalid.forEach { [cat, value] -> removeFilter(cat, value) }
                     }
                 }
             }
@@ -1073,16 +1073,16 @@ class FilterViewModel (
         val history = _selectionHistory.value
         if (history.isEmpty()) { resetFilter(); return }
 
-        val invalidSelections = history.filter { (category, value) ->
+        val invalidSelections = history.filter { [category, value] ->
             isSelectionInvalid(category, value, cellarMetaData.value)
         }
 
         if (invalidSelections.isNotEmpty()) {
-            invalidSelections.forEach { (category, value) -> removeFilter(category, value) }
+            invalidSelections.forEach { [category, value] -> removeFilter(category, value) }
             return
         }
 
-        val (category, value) = history.last()
+        val [category, value] = history.last()
         val selections = filterSelectionsFlow.value
 
         if (category == FilterCategory.COMPONENT) {

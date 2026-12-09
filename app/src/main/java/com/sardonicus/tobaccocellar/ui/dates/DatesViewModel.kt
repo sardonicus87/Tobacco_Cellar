@@ -134,7 +134,7 @@ class DatesViewModel(
         now: Long,
         dateSelector: (Tins) -> Long?,
     ): List<DateInfoItem> {
-        val itemsWithDate: List<Pair<DateInfoItem, Long?>> = data.mapNotNull { (item, tin, _) ->
+        val itemsWithDate: List<Pair<DateInfoItem, Long?>> = data.mapNotNull { [item, tin, _] ->
             val originalMillis = dateSelector(tin) ?: return@mapNotNull null
             val itemDate = Instant.ofEpochMilli(originalMillis).atZone(ZoneId.systemDefault()).toLocalDate()
                 .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()

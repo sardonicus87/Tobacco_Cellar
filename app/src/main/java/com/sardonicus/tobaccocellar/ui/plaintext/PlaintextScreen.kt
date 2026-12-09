@@ -988,7 +988,7 @@ private fun PlaceholderGuide(modifier: Modifier = Modifier) {
                 maxKey to maxValue
             }
         }
-        val totalIdeal = with(density) { chunkIdeals.sumOf { (k, v) -> k + v }.toDp() }
+        val totalIdeal = with(density) { chunkIdeals.sumOf { [k, v] -> k + v }.toDp() }
         val scale = (availableWidth / totalIdeal).coerceAtMost(1f)
 
         val isRtl = LanguageState.isRtl
@@ -1021,7 +1021,7 @@ private fun PlaceholderGuide(modifier: Modifier = Modifier) {
 
             val reChunk = if (isRtl) chunks.reversed() else chunks
             reChunk.forEachIndexed { columnIndex, chunk ->
-                val (idealKey, idealValue) = chunkIdeals[columnIndex]
+                val [idealKey, idealValue] = chunkIdeals[columnIndex]
                 val maxKeyWidth = with(density) { (idealKey.toDp() * scale) }
                 val maxValueWidth = with(density) { (idealValue.toDp() * scale) }
 

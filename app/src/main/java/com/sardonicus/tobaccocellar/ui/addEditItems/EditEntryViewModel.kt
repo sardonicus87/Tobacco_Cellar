@@ -90,7 +90,7 @@ class EditEntryViewModel(
                 combine(
                     preferencesRepo.tinOzConversionRate,
                     preferencesRepo.tinGramsConversionRate,
-                ) { ozRate, gramsRate -> ozRate to gramsRate }.first().let { (ozRate, gramsRate) ->
+                ) { ozRate, gramsRate -> ozRate to gramsRate }.first().let { [ozRate, gramsRate] ->
                     tinConversion.value = TinConversion(ozRate = ozRate, gramsRate = gramsRate)
                 }
             }

@@ -39,7 +39,7 @@ fun rememberNavigationState(
 
     SideEffect(topLevelRoutes, twoPaneAllowed, topLevelRoute.value) {
         if (twoPaneAllowed) {
-            backStacks.forEach { (topLevelRoute, stack) ->
+            backStacks.forEach { [topLevelRoute, stack] ->
                 mainSecondaryMap[topLevelRoute]?.let {
                     if (stack.getOrNull(1) != it.defaultSecondary) {
                         when {
@@ -52,7 +52,7 @@ fun rememberNavigationState(
                 }
             }
         } else {
-            backStacks.forEach { (topLevelRoute, stack) ->
+            backStacks.forEach { [topLevelRoute, stack] ->
                 mainSecondaryMap[topLevelRoute]?.let {
                     if (stack.getOrNull(1) == it.defaultSecondary) {
                         stack.remove(it.defaultSecondary)
@@ -122,7 +122,7 @@ class NavigationState(
 fun NavigationState.toEntries(
     entryProvider: (NavKey) -> NavEntry<NavKey>
 ): SnapshotStateList<NavEntry<NavKey>> {
-    val decoratedEntries = backStacks.mapValues { (_, stack) ->
+    val decoratedEntries = backStacks.mapValues { [_, stack] ->
         val decorators: List<NavEntryDecorator<NavKey>> = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),

@@ -325,7 +325,7 @@ class StatsViewModel(
 
             brandsByEntries = brandsByEntries.reduceToTen(other),
             brandsByQuantity = brandsByQuantity.reduceToTen(other),
-            brandsByRating = brandsRatingCount.mapValues { (brand, count) ->
+            brandsByRating = brandsRatingCount.mapValues { [brand, count] ->
                 val avg = brandsRatingSum[brand]!! / count
                 val m = 2
                 val weighted = ((count * avg) + (m * globalAvg)) / (count + m)

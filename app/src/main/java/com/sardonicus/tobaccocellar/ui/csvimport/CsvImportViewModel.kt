@@ -183,7 +183,7 @@ class CsvImportViewModel(
         val result = ratingRegex.find(rating.trim())
 
         return if (result != null && maxValue != null) {
-            val (value) = result.destructured
+            val [value] = result.destructured
             val scaling = 5.0 / maxValue
             val originalNumber = value.toDoubleOrNull() ?: return null
 
@@ -292,7 +292,7 @@ class CsvImportViewModel(
                     val separatorRegex = Regex("""([A-Za-z]{3,})\s+(\d{1,2}),\s+(\d{4})""")
                     val matchResult = separatorRegex.find(trimmedDateString)
                     if (matchResult != null) {
-                        val (month, day, year) = matchResult.destructured
+                        val [month, day, year] = matchResult.destructured
 
                         val formattedDate = "$month $day, $year"
                         val formatter = SimpleDateFormat("MMM dd, yyyy", Locale.US)
@@ -303,7 +303,7 @@ class CsvImportViewModel(
                     val separatorRegex = Regex("""(\d{1,2})\s+([A-Za-z]{3,}),\s+(\d{4})""")
                     val matchResult = separatorRegex.find(trimmedDateString)
                     if (matchResult != null) {
-                        val (day, month, year) = matchResult.destructured
+                        val [day, month, year] = matchResult.destructured
 
                         val formattedDate = "$month $day, $year"
                         val formatter = SimpleDateFormat("MMM dd, yyyy", Locale.US)
@@ -491,7 +491,7 @@ class CsvImportViewModel(
                     else emptyList()
                 val insertions = insertedIds.count { it != -1L }
 
-                updateMeta.forEach { (id, meta) ->
+                updateMeta.forEach { [id, meta] ->
                     processRelations(id, meta, importOption == ImportOption.OVERWRITE, compCache, flavorCache)
                     val originalTinCount = if (importOption == ImportOption.OVERWRITE) {
                         existingIds[id]?.tins?.size ?: 0 } else 0
@@ -697,7 +697,7 @@ class CsvImportViewModel(
     }
 
     private fun parseTinData(record: CSVRecord, indices: Map<CsvField, Int>): TinData {
-        val (quantity, unit) = record.getMapped(CsvField.TinQuantity, indices).parseTinQuantity()
+        val [quantity, unit] = record.getMapped(CsvField.TinQuantity, indices).parseTinQuantity()
         val dateFormat = mappingOptions.dateFormat
 
         return TinData(

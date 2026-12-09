@@ -328,7 +328,7 @@ private fun getSuggestions(
 
     val hasPrimaryMatches = scoreResults.any { it.first < 2 }
 
-    return scoreResults.filter { (score, _) ->
+    return scoreResults.filter { [score, _] ->
         when (score) {
             0, 1 -> true
             2 -> hasPrimaryMatches || input.length > 3

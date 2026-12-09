@@ -28,7 +28,7 @@ fun validateInput(
 
     val labels = tins.map { it.tinLabel.toCleanString() }
     val validTins = tins.all { tin ->
-        val (manuf, cellar, open) = validateDates(tin.manufactureDate, tin.cellarDate, tin.openDate)
+        val [manuf, cellar, open] = validateDates(tin.manufactureDate, tin.cellarDate, tin.openDate)
         tin.tinLabel.toCleanString().isNotBlank() &&
                 ((tin.tinQuantityString.toCleanString().isNotBlank() && tin.unit.isNotBlank()) ||
                 tin.tinQuantityString.toCleanString().isBlank()) &&

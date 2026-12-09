@@ -47,7 +47,7 @@ class OfflineItemsRepository(
 
         val itemsInserted = items.zip(itemIds)
 
-        for ((item, id) in itemsInserted) {
+        for ([item, id] in itemsInserted) {
             val operation = PendingSyncOperation(
                 operationType = "INSERT",
                 entityType = "Items",
@@ -361,7 +361,7 @@ class OfflineItemsRepository(
         val tinIds = itemsDao.insertMultipleTins(tins).toList()
         val parentItem = itemsDao.getItemById(tins.first().itemsId) ?: return tinIds
         val newTins = tins.zip(tinIds)
-        for ((tin, tinId) in newTins) {
+        for ([tin, tinId] in newTins) {
             val syncPayload = TinSyncPayload(
                 itemBrand = parentItem.brand,
                 itemBlend = parentItem.blend,

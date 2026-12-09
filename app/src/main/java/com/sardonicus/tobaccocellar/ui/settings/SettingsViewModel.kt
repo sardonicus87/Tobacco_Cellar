@@ -717,7 +717,7 @@ class SettingsViewModel(
 
                 val fileContentState = validateBackupFile(bytes)
                 val restoreState = _restoreState.value
-                val (databaseBytes, itemSyncStateBytes, settingsBytes) = parseBackup(bytes)
+                val [databaseBytes, itemSyncStateBytes, settingsBytes] = parseBackup(bytes)
 
                 if (!fileContentState.magicNumberValid) {
                     message = app.getString(R.string.invalid_file_v2)

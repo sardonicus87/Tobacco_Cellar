@@ -176,7 +176,7 @@ fun QuickStatsSection(
                 exit = shrinkVertically(tween(250), Alignment.Top) + fadeOut(tween(250))
             ) {
                 Column {
-                    availableSections.available.forEach { (label, raw, filtered) ->
+                    availableSections.available.forEach { [label, raw, filtered] ->
                         StatSubSection(
                             label = label,
                             rawField = raw,

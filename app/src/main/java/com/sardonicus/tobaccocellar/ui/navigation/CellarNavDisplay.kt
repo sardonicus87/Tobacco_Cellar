@@ -242,7 +242,7 @@ fun CellarNavigation(
                 EditEntryScreen(
                     navigateBack = { navigator.goBack() },
                     navigateBackSkip = {
-                        navigationState.backStacks.forEach { (_, stack) ->
+                        navigationState.backStacks.forEach { [_, stack] ->
                             stack.removeIf { it is BlendDetailsDestination && it.itemsId == key.itemsId }
                         }
                         navigator.goBack()

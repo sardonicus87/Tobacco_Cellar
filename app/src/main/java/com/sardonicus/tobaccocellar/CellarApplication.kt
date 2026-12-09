@@ -183,7 +183,7 @@ class CellarApplication : Application(), Application.ActivityLifecycleCallbacks 
                     preferencesRepo.tinNotifications,
                     preferencesRepo.tinNotifyTime,
                     activityResumedTrigger.onStart { emit(Unit) }
-                ) { notify, time, _ -> notify to time }.collectLatest { (notify, time) ->
+                ) { notify, time, _ -> notify to time }.collectLatest { [notify, time] ->
                     delay(500.milliseconds)
                     val systemEnabled = checkNotificationPermission(notificationManager, this@CellarApplication, TIN_NOTIFICATION)
                     if (notify && systemEnabled) { scheduleTinNotificationWorker(time) }

@@ -87,7 +87,7 @@ private fun rememberJumpToState(
             lazyListState.isScrollInProgress,
             !lazyListState.canScrollBackward,
             !lazyListState.canScrollForward
-        ) }.collect { (isScrolling, atTop, atBottom) ->
+        ) }.collect { [isScrolling, atTop, atBottom] ->
             delayJob?.cancel()
 
             val overScroll = (atTop && scrollDirection.value == ScrollDirection.UP) ||

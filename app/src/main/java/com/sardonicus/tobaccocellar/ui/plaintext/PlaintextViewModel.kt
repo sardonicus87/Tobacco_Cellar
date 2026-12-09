@@ -270,7 +270,7 @@ class PlaintextViewModel (
                     preferencesRepo.plaintextListAs
                 ) { format, delimiter, listAsTins ->
                     Triple(format, delimiter, listAsTins)
-                }.first().let { (format, delimiter, listAsTins) ->
+                }.first().let { [format, delimiter, listAsTins] ->
                     if (format.isNotBlank() || delimiter.isNotBlank()) {
                         formatStringState.edit { replace(0, length, format) }
                         delimiterState.edit { replace(0, length, delimiter) }
@@ -289,7 +289,7 @@ class PlaintextViewModel (
                     _listAsTins
                 ) { format, delimiter, listAs ->
                     Triple(format, delimiter, listAs)
-                }.collectLatest { (format, delimiter, listAs) ->
+                }.collectLatest { [format, delimiter, listAs] ->
                     if (!_isInitialized.value) return@collectLatest
                     delay(500.milliseconds)
                     preferencesRepo.setPtFormat(format)
@@ -364,7 +364,7 @@ class PlaintextViewModel (
         }
 
         val asc = sortState.ascending
-        val entrySubSort: (Pair<ItemsComponentsAndTins, Tins?>) -> Comparable<*> = { (itemData, tinData) ->
+        val entrySubSort: (Pair<ItemsComponentsAndTins, Tins?>) -> Comparable<*> = { [itemData, tinData] ->
             if (listAsTins && tinData != null) {
                 when (sortState.subSort) {
                     PlaintextSortOption.TIN_DEFAULT -> if (tinData.tinId == -1) Int.MAX_VALUE else tinData.tinId

@@ -45,7 +45,7 @@ class AddEntryViewModel(
                     preferencesRepo.tinGramsConversionRate,
                     preferencesRepo.defaultSyncOption
                 ) { ozRate, gramsRate, defaultSync -> Triple(ozRate, gramsRate, defaultSync) }
-                    .first().let { (ozRate, gramsRate, defaultSync) ->
+                    .first().let { [ozRate, gramsRate, defaultSync] ->
                         tinConversion.value = TinConversion(ozRate = ozRate, gramsRate = gramsRate)
                         if (defaultSync) updateUiState(itemUiState.itemDetails.copy(syncTins = true))
                     }

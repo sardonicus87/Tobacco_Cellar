@@ -458,7 +458,7 @@ private fun BlendDetailsBody(
                         Column(
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            blendDetails.tinsDetails.forEach { (tin, details) ->
+                            blendDetails.tinsDetails.forEach { [tin, details] ->
                                 Column(
                                     horizontalAlignment = Alignment.Start,
                                     verticalArrangement = Arrangement.spacedBy(0.dp, Alignment.Top),

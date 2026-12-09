@@ -82,7 +82,7 @@ private fun DrawScope.drawSlices(
 ) {
     var currentStartAngle = 270f
 
-    data.forEach { (label, value) ->
+    data.forEach { [label, value] ->
         val sweepAngle = (value.toFloat() / total) * 360f
 
         drawArc(
@@ -125,7 +125,7 @@ private fun DrawScope.drawLabels(
 
     var firstOutsideLabelAngle = -1f
     var tempAngle = startAngle
-    for ((_, value) in data) {
+    for ([_, value] in data) {
         val sweep = (value.toFloat() / total) * 360f
         if (sweep < outsideLabelThreshold) { firstOutsideLabelAngle = (tempAngle + sweep / 2f) % 360f; break }
         tempAngle += sweep
@@ -136,7 +136,7 @@ private fun DrawScope.drawLabels(
     val thinPercentMeasures = mutableMapOf<String, Float>()
     var tempMeasureAngle = startAngle
     // measure percentage pre-processing loop
-    data.forEach { (label, value) ->
+    data.forEach { [label, value] ->
         val sweep = (value.toFloat() / total) * 360f
         val midpoint = tempMeasureAngle + sweep / 2f
         val normalizedMidpoint = (midpoint + 360f) % 360f
@@ -157,7 +157,7 @@ private fun DrawScope.drawLabels(
     val totalThinWidth = thinPercentMeasures.values.sum() + (spacing * (thinPercentMeasures.size - 1).coerceAtLeast(0))
     val orderedThinLabels = data.keys.filter { it in thinPercentMeasures.keys }
 
-    data.forEach { (label, value) ->
+    data.forEach { [label, value] ->
         val sweepAngle = (value.toFloat() / total) * 360f
         val midpointAngle = currentStartAngle + (sweepAngle / 2)
         val normalizedMidpointAngle = (midpointAngle) % 360f

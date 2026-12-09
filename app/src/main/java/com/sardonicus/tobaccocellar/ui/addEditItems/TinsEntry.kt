@@ -503,7 +503,7 @@ private fun IndividualTin(
 
                     var dateFieldWidth by remember { mutableIntStateOf(0) }
 
-                    val (manufactureCellar, manufactureOpen, cellarOpen) = validateDates(tinDetails.manufactureDate, tinDetails.cellarDate, tinDetails.openDate)
+                    val [manufactureCellar, manufactureOpen, cellarOpen] = validateDates(tinDetails.manufactureDate, tinDetails.cellarDate, tinDetails.openDate)
 
                     // Manufacture //
                     OutlinedTextField(
