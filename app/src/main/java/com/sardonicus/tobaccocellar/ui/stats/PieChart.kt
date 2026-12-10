@@ -1,25 +1,38 @@
 package com.sardonicus.tobaccocellar.ui.stats
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sardonicus.tobaccocellar.R
@@ -44,8 +57,7 @@ fun PieChart(
         LocalCustomColors.current.pieSeven,
         LocalCustomColors.current.pieEight,
         LocalCustomColors.current.pieNine,
-        LocalCustomColors.current.pieTen),
-    labelBackground: Color = Color.Unspecified
+        LocalCustomColors.current.pieTen)
 ) {
     val total = data.values.sum()
     val textMeasurer = rememberTextMeasurer()
@@ -54,24 +66,61 @@ fun PieChart(
     val background = colorScheme.background
 
     val otherLabel = stringResource(R.string.chart_other_v2)
+    val density = LocalDensity.current
 
-    Canvas(
-        modifier = modifier
-            .aspectRatio(1f)
-    ) {
-        val centerX = size.width / 2
-        val centerY = size.height / 2
+    BoxWithConstraints (modifier.aspectRatio(1f)) {
+        val width = constraints.maxWidth.toFloat()
+        val height = constraints.maxHeight.toFloat()
+        val centerX = width / 2
+        val centerY = height / 2
         val insideLabel = min(centerX, centerY) * .6f
-        val outsideLabel = (min(centerX, centerY) * (1f)) + ((20.dp.toPx() * .6f))
+        val outsideLabel = (min(centerX, centerY) * (1f)) + with(density) { ((20.dp.toPx() * .6f)) }
 
-        drawSlices(
-            data, colors, total
+        val labelStyle = TextStyle(
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Start
+        )
+        val percentStyle = TextStyle(
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Center
         )
 
-        drawLabels(
-            data, total, showValues, textMeasurer, colors, labelBackground,
-            centerX, centerY, insideLabel, outsideLabel, isLightTheme, background, otherLabel
-        )
+        Canvas(Modifier.fillMaxSize()) { drawSlices(data, colors, total) }
+
+        val calculatedLabels = remember(data, total, showValues, isLightTheme, height) {
+            calculateLabels(
+                data = data,
+                total = total,
+                showValues = showValues,
+                textMeasurer = textMeasurer,
+                labelStyle = labelStyle,
+                percentStyle = percentStyle,
+                outlineColor = Color.White,
+                outlineColorAlt = if (isLightTheme) Color.Black else background,
+                backgroundColor = background,
+                colors = colors,
+                centerX = centerX,
+                centerY = centerY,
+                insideRadius = insideLabel,
+                outsideRadius = outsideLabel,
+                otherLabel = otherLabel,
+                density = density,
+                height = height
+            )
+        }
+
+        calculatedLabels.forEach {
+            StrokeText(
+                text = it.text,
+                color = it.color,
+                outline = it.outline,
+                strokeWidth = 12f,
+                offset = Offset(it.x, it.y),
+                style = it.style
+            )
+        }
     }
 }
 
@@ -96,21 +145,25 @@ private fun DrawScope.drawSlices(
     }
 }
 
-private fun DrawScope.drawLabels(
+private fun calculateLabels(
     data: Map<String, Int>,
     total: Int,
     showValues: Boolean,
     textMeasurer: TextMeasurer,
-    colors: List<Color>,
+    labelStyle: TextStyle,
+    percentStyle: TextStyle,
+    outlineColor: Color,
+    outlineColorAlt: Color,
     backgroundColor: Color,
+    colors: List<Color>,
     centerX: Float,
     centerY: Float,
     insideRadius: Float,
     outsideRadius: Float,
-    isLightTheme: Boolean,
-    pageBackground: Color,
-    otherLabel: String
-) {
+    otherLabel: String,
+    density: Density,
+    height: Float
+): List<ChartLabel> = buildList {
     val startAngle = 270f
     var currentStartAngle = startAngle
     var outsideLabelCount = 0
@@ -135,6 +188,7 @@ private fun DrawScope.drawLabels(
 
     val thinPercentMeasures = mutableMapOf<String, Float>()
     var tempMeasureAngle = startAngle
+
     // measure percentage pre-processing loop
     data.forEach { [label, value] ->
         val sweep = (value.toFloat() / total) * 360f
@@ -153,7 +207,7 @@ private fun DrawScope.drawLabels(
         }
         tempMeasureAngle += sweep
     }
-    val spacing = 3.dp.toPx()
+    val spacing = with(density) { 3.dp.toPx() }
     val totalThinWidth = thinPercentMeasures.values.sum() + (spacing * (thinPercentMeasures.size - 1).coerceAtLeast(0))
     val orderedThinLabels = data.keys.filter { it in thinPercentMeasures.keys }
 
@@ -165,12 +219,9 @@ private fun DrawScope.drawLabels(
         if (sweepAngle < outsideLabelThreshold && !isOther) { outsideLabelCount++ }
         if (sweepAngle < 10f && normalizedMidpointAngle > 245f) { thinCount++ }
 
-        val radius = if (sweepAngle < outsideLabelThreshold && totalOutsideLabels > 1) {
-            outsideRadius
-        } else {
-            if (sliceCount > 5 && isOther) { insideRadius * .65f }
-            else { insideRadius }
-        }
+        val radius =
+            if (sweepAngle < outsideLabelThreshold && totalOutsideLabels > 1) { outsideRadius }
+            else { if (sliceCount > 5 && isOther) { insideRadius * .65f } else { insideRadius } }
 
         /** label coloring */
         val targetColor = listOf(colors[3], colors[4], colors[5], colors[6])
@@ -181,24 +232,19 @@ private fun DrawScope.drawLabels(
         } else { Color.Black }
 
         val percentColor = if (totalOutsideLabels > 1) {
-                if (outsideLabelCount >= 1 && !isOther) { colors[data.keys.indexOf(label) % colors.size] }
-                else { Color.Black }
-            } else { Color.Black }
+            if (outsideLabelCount >= 1 && !isOther) { colors[data.keys.indexOf(label) % colors.size] }
+            else { Color.Black }
+        } else { Color.Black }
 
-        val labelBg = if (totalOutsideLabels > 1) {
-            if (outsideLabelCount >= 1 && !isOther) {
-                if (isLightTheme && labelColor in targetColor) { Color.DarkGray.copy(alpha = 0.65f) }
-                else { pageBackground.copy(alpha = 0.75f) }
-            } else { backgroundColor }
-        } else { backgroundColor }
+        val labelOutline =
+            if (totalOutsideLabels > 1 && outsideLabelCount >= 1 && !isOther) { // list
+                if (labelColor in targetColor) outlineColorAlt else backgroundColor
+            } else { outlineColor } // on slice label
 
-        val percentBg = if (totalOutsideLabels > 1) {
-            if (outsideLabelCount >= 1 && !isOther) {
-                if (isLightTheme && percentColor in targetColor) { Color.DarkGray.copy(alpha = 0.65f) }
-                else { pageBackground.copy(alpha = 0.75f) }
-            }
-            else { backgroundColor }
-        } else { backgroundColor }
+        val percentOutline =
+            if (totalOutsideLabels > 1 && outsideLabelCount >= 1 && !isOther) {
+                if (percentColor in targetColor) outlineColorAlt else backgroundColor
+            } else { outlineColor }
 
 
         /** label text formatting */
@@ -209,12 +255,7 @@ private fun DrawScope.drawLabels(
 
         val textLabel = textMeasurer.measure(
             text = AnnotatedString(labelPad),
-            style = TextStyle(
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                background = labelBg,
-                textAlign = TextAlign.Start,
-            ),
+            style = labelStyle,
             constraints = Constraints(maxWidth = 250),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -222,11 +263,8 @@ private fun DrawScope.drawLabels(
 
         val percentageLabel = textMeasurer.measure(
             text = AnnotatedString(percentageCal),
-            style = TextStyle(
-                fontSize = 11.sp,
-                background = percentBg,
-                textAlign = TextAlign.Center,
-            )
+            style = percentStyle,
+            maxLines = 1
         )
 
 
@@ -242,10 +280,8 @@ private fun DrawScope.drawLabels(
         val percentageX = centerX + radius * cos(Math.toRadians(midpointAngle.toDouble())).toFloat()
         val percentageY = centerY + radius * sin(Math.toRadians(midpointAngle.toDouble())).toFloat()
 
-        val listSpacing = 3.dp.toPx()
-
-        val labelList = (labelHeight + listSpacing) * (outsideLabelCount - 1)
-        val listHeight = (labelHeight + listSpacing) * totalOutsideLabels
+        val labelList = (labelHeight + spacing) * (outsideLabelCount - 1)
+        val listHeight = (labelHeight + spacing) * totalOutsideLabels
         val listX = (centerX - outsideRadius) - 125
 
         val listY = (centerY - outsideRadius) - (percentageHeight * 1.5f)
@@ -275,7 +311,7 @@ private fun DrawScope.drawLabels(
 
         val adjustedLabelY =
             if (sweepAngle < outsideLabelThreshold && totalOutsideLabels > 1) { // list placement
-                val listBase = if (moveToBottom) { size.height - listHeight } else { 0f }
+                val listBase = if (moveToBottom) { height - listHeight } else { 0f }
                 listBase + labelList }
             else { labelY - (combinedHeight * yOffsetFactor) } // normal on slice labels
 
@@ -285,7 +321,7 @@ private fun DrawScope.drawLabels(
                     val start = centerY - (totalThinWidth / 2)
                     val index = orderedThinLabels.indexOf(label)
                     val precedingWidth = orderedThinLabels.take(index).sumOf { thinPercentMeasures[it]?.toDouble() ?: 0.0 }.toFloat()
-                    val precedingSpace = listSpacing * index
+                    val precedingSpace = spacing * index
 
                     start + precedingWidth + precedingSpace
                 }
@@ -300,18 +336,70 @@ private fun DrawScope.drawLabels(
             }
             else { adjustedLabelY + labelHeight } // normal inside slice placement
 
-        drawText(
-            textLayoutResult = textLabel,
-            brush = SolidColor(labelColor),
-            topLeft = Offset(adjustedLabelX, adjustedLabelY)
+        add(
+            ChartLabel(
+                text = labelPad,
+                x = adjustedLabelX,
+                y = adjustedLabelY,
+                color = labelColor,
+                outline = labelOutline,
+                style = labelStyle
+            )
         )
 
-        drawText(
-            textLayoutResult = percentageLabel,
-            brush = SolidColor(percentColor),
-            topLeft = Offset(adjustedPercentageX, adjustedPercentageY)
+        add(
+            ChartLabel(
+                text = percentageCal,
+                x = adjustedPercentageX,
+                y = adjustedPercentageY,
+                color = percentColor,
+                outline = percentOutline,
+                style = percentStyle
+            )
         )
 
         currentStartAngle += sweepAngle
     }
 }
+
+@Composable
+private fun StrokeText(
+    text: String,
+    color: Color,
+    outline: Color,
+    strokeWidth: Float,
+    offset: Offset,
+    style: TextStyle = LocalTextStyle.current
+) {
+    val density = LocalDensity.current
+    val x = with(density) { offset.x.toDp() }
+    val y = with(density) { offset.y.toDp() }
+    val constraints = Constraints(maxWidth = 250)
+    val width = with(density) { constraints.maxWidth.toDp() }
+    Box(Modifier.offset(x, y).widthIn(max = width), Alignment.Center) {
+        Text(
+            text = text,
+            color = outline,
+            style = style.copy(drawStyle = Stroke(strokeWidth, 2f, StrokeCap.Round, StrokeJoin.Round)),
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            modifier = Modifier.alpha(.75f)
+        )
+        Text(
+            text = text,
+            color = color,
+            style = style,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1
+        )
+    }
+}
+
+private data class ChartLabel(
+    val text: String,
+    val x: Float,
+    val y: Float,
+    val color: Color,
+    val outline: Color,
+    val style: TextStyle
+)

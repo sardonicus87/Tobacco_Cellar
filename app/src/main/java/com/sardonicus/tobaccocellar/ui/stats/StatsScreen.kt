@@ -46,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -566,8 +565,7 @@ private fun ChartsFormat(
                 showValues = showValue,
                 modifier = Modifier
                     .padding(top = 28.dp, bottom = 44.dp)
-                    .fillMaxWidth(0.7f),
-                labelBackground = Color.White.copy(alpha = 0.55f)
+                    .fillMaxWidth(0.7f)
             )
         } else {
             HistogramChart(
