@@ -11,7 +11,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import com.sardonicus.tobaccocellar.R
 import com.sardonicus.tobaccocellar.ui.blendDetails.formatDecimal
 import com.sardonicus.tobaccocellar.ui.theme.LocalCustomColors
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -89,26 +92,31 @@ fun PieChart(
 
         Canvas(Modifier.fillMaxSize()) { drawSlices(data, colors, total) }
 
-        val calculatedLabels = remember(data, total, showValues, isLightTheme, height) {
-            calculateLabels(
-                data = data,
-                total = total,
-                showValues = showValues,
-                textMeasurer = textMeasurer,
-                labelStyle = labelStyle,
-                percentStyle = percentStyle,
-                outlineColor = Color.White,
-                outlineColorAlt = if (isLightTheme) Color.Black else background,
-                backgroundColor = background,
-                colors = colors,
-                centerX = centerX,
-                centerY = centerY,
-                insideRadius = insideLabel,
-                outsideRadius = outsideLabel,
-                otherLabel = otherLabel,
-                density = density,
-                height = height
-            )
+        val calculatedLabels by produceState(
+            initialValue = emptyList(),
+            data, total, showValues, isLightTheme, centerX, centerY, height
+        ) {
+            value = withContext(Dispatchers.Default) {
+                calculateLabels(
+                    data = data,
+                    total = total,
+                    showValues = showValues,
+                    textMeasurer = textMeasurer,
+                    labelStyle = labelStyle,
+                    percentStyle = percentStyle,
+                    outlineColor = Color.White,
+                    outlineColorAlt = if (isLightTheme) Color.Black else background,
+                    backgroundColor = background,
+                    colors = colors,
+                    centerX = centerX,
+                    centerY = centerY,
+                    insideRadius = insideLabel,
+                    outsideRadius = outsideLabel,
+                    otherLabel = otherLabel,
+                    density = density,
+                    height = height
+                )
+            }
         }
 
         calculatedLabels.forEach {
