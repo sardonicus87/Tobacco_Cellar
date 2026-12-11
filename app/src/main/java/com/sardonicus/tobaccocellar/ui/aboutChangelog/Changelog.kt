@@ -14,6 +14,18 @@ val changelogEntries = listOf(
     ),
 
     ChangelogEntryData(
+        versionCode = 71,
+        versionNumber = "6.0.3",
+        buildDate = "11 Dec, 2026",
+        improvements = listOf(
+            "Stats Screen: pie chart labels are now outlined for contrast rather than having a " +
+                    "rectangular background.",
+            "Various reliability and performance improvements."
+        ),
+        bugFixes = listOf("CSV Import: fix minor bug with tin mapping regarding grams/kilograms.")
+    ),
+
+    ChangelogEntryData(
         versionCode = 70,
         versionNumber = "6.0.2",
         buildDate = "29 Nov, 2026",

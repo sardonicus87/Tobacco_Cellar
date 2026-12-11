@@ -21,8 +21,8 @@ kotlin {
             applicationId = "com.sardonicus.tobaccocellar"
             minSdk = 26
             targetSdk = 37
-            versionCode = 70
-            versionName = "6.0.2"
+            versionCode = 71
+            versionName = "6.0.3"
 
             vectorDrawables { useSupportLibrary = true }
         }
