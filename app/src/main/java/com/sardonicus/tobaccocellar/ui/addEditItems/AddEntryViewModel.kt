@@ -1,6 +1,7 @@
 package com.sardonicus.tobaccocellar.ui.addEditItems
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -72,7 +73,7 @@ class AddEntryViewModel(
     fun updateUiState(itemDetails: ItemDetails) {
         val updatedDetails = if (itemDetails.syncTins) {
             val syncedTins = calculateSyncTinsDetails(itemDetails.tinDetailsList, tinConversion.value)
-            itemUiState.itemDetails.quantityString.edit { replace(0, length, "$syncedTins") }
+            itemUiState.itemDetails.quantityString.setTextAndPlaceCursorAtEnd("$syncedTins")
             itemDetails.copy(quantity = syncedTins)
         } else { itemDetails }
 
