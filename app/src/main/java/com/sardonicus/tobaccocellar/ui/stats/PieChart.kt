@@ -223,8 +223,8 @@ private fun calculateLabels(
         val sweepAngle = (value.toFloat() / total) * 360f
         val midpointAngle = currentStartAngle + (sweepAngle / 2)
         val normalizedMidpointAngle = (midpointAngle) % 360f
-        val isOther = label == otherLabel
-        if (sweepAngle < outsideLabelThreshold && !isOther) { outsideLabelCount++ }
+        val isOther = label == otherLabel && sweepAngle > outsideLabelThreshold
+        if (sweepAngle < outsideLabelThreshold) { outsideLabelCount++ }
         if (sweepAngle < 10f && normalizedMidpointAngle > 245f) { thinCount++ }
 
         val radius =
