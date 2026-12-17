@@ -1,6 +1,9 @@
 package com.sardonicus.tobaccocellar.ui.stats
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -119,24 +122,20 @@ fun StatsScreen(
             )
         },
     ) { innerPadding ->
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            if (showLoading) { LoadingIndicator() }
-            else {
-                StatsBody(
-                    rawStats = rawStats,
-                    filteredStats = filteredStats,
-                    availableSections = availableSections,
-                    selectionKey = { selectionKey },
-                    selectionFocused = { selectionFocused = it },
-                    modifier = modifier.fillMaxSize()
-                )
-            }
+        Box(Modifier.fillMaxSize().padding(innerPadding), Alignment.TopCenter) {
+            StatsBody(
+                rawStats = rawStats,
+                filteredStats = filteredStats,
+                availableSections = availableSections,
+                selectionKey = { selectionKey },
+                selectionFocused = { selectionFocused = it },
+                modifier = modifier.fillMaxSize()
+            )
+            AnimatedVisibility(
+                visible = showLoading,
+                enter = EnterTransition.None,
+                exit = fadeOut()
+            ) { LoadingIndicator(scrimColor = colorScheme.background) }
         }
     }
 }

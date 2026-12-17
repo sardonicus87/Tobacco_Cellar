@@ -390,7 +390,8 @@ class StatsViewModel(
             combine(rawStats, filteredStats) { raw, filtered ->
                 raw.rawLoading && filtered.filteredLoading
             }.collectLatest {
-                if (it) { delay(10.milliseconds) }
+                delay(25.milliseconds)
+                if (!it && _showLoading.value) { delay(225.milliseconds) }
                 updateLoading(it)
             }
         }
