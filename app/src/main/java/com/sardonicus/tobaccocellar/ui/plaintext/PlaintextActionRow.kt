@@ -52,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.compositeOver
@@ -137,7 +136,7 @@ fun PlaintextActionRow(
                 Icon(
                     painter = painterResource(R.drawable.arrow_left),
                     contentDescription = if (expanded) "Hide Action Row" else "Show Action Row",
-                    modifier = Modifier.rotate(iconRotation),
+                    modifier = Modifier.graphicsLayer { rotationZ = iconRotation },
                 )
             }
         }
@@ -250,7 +249,7 @@ private fun SortingButton(
     var mainWidth by remember { mutableStateOf(0.dp) }
     val yPositions = remember { mutableStateMapOf<PlaintextSortOption, Dp>() }
     // globallyPositioned measures to the top-left corner from top-left screen edge regardless of LTR/RTL layout
-    // side-space is to the physical right on LTR, physical left on RTL
+    // side-space is to the actual right on LTR, actual left on RTL
     val sideSpace = if (LanguageState.isRtl) (mainX) * .95f else (screenWidth - (mainX + mainWidth)) * .95f
 
     BackHandler(mainMenu) { if (mainMenu) { mainMenu = false; subMenu = false } }
