@@ -9,6 +9,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +34,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
+import androidx.compose.foundation.style.graphicsLayer
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -76,14 +80,21 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
 import androidx.navigation3.runtime.NavKey
 import com.sardonicus.tobaccocellar.data.LocalCellarApplication
 import com.sardonicus.tobaccocellar.ui.BottomSheetState
@@ -509,6 +520,7 @@ enum class TopMenuState { MAIN, EXPORT_CSV }
 enum class ExportType { ITEMS, TINS }
 
 
+@OptIn(ExperimentalFoundationStyleApi::class)
 @Composable
 fun CellarBottomAppBar(
     currentDestination: NavKey?,
@@ -516,6 +528,7 @@ fun CellarBottomAppBar(
     navigateToHome: () -> Unit = {},
     navigateToStats: () -> Unit = {},
     navigateToAddEntry: () -> Unit = {},
+    navigateToBulkAdd: () -> Unit = {},
     navigateToDates: () -> Unit = {},
     filterViewModel: FilterViewModel = LocalCellarApplication.current.filterViewModel,
 ) {
@@ -545,7 +558,9 @@ fun CellarBottomAppBar(
     val insets = WindowInsets(left, default.getTop(density), right, default.getBottom(density))
 
     BottomAppBar(
-        modifier = modifier.fillMaxWidth().height(52.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp),
         contentPadding = PaddingValues(0.dp),
         containerColor = LocalCustomColors.current.appBarContainer,
         contentColor = LocalCustomColors.current.navIcon,
@@ -640,13 +655,67 @@ fun CellarBottomAppBar(
                 }
 
                 // 5. Add
-                BottomBarButton(
-                    title = { stringResource(R.string.add_v2) },
-                    icon = { R.drawable.add_circle },
-                    onClick = { clickToAdd = true; filterViewModel.getPositionTrigger(); navigateToAddEntry() },
-                    color = { if (clickToAdd) onPrimaryLight else navIcon },
-                    modifier = Modifier.weight(1f)
-                )
+                var width by remember { mutableStateOf(40.dp) }
+                val density = LocalDensity.current
+
+                val customPosition = remember(density) {
+                    object : PopupPositionProvider {
+                        override fun calculatePosition(
+                            anchorBounds: IntRect,
+                            windowSize: IntSize,
+                            layoutDirection: LayoutDirection,
+                            popupContentSize: IntSize
+                        ): IntOffset {
+                        //    val x = anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2
+                            val x = anchorBounds.left - anchorBounds.width / 4 // popupContentSize.width
+                            val spacing = with(density) { 4.dp.toPx() }.toInt()
+                            val y = anchorBounds.top - popupContentSize.height - spacing
+                            return IntOffset(x, y)
+                        }
+                    }
+                }
+
+                Box(Modifier.weight(1f)) {
+                    var bulkAdd by remember { mutableStateOf(false) }
+                    BottomBarButton(
+                        title = { stringResource(R.string.add_v2) },
+                        icon = { R.drawable.add_circle },
+                        onClick = { clickToAdd = true; filterViewModel.getPositionTrigger()
+                            navigateToAddEntry() },
+                        enabled = { !bulkAdd },
+                        onLongClick = { bulkAdd = !bulkAdd },
+                        color = { if (clickToAdd) onPrimaryLight else navIcon },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { width = this.size.width.toDp() }
+                    )
+                    if (bulkAdd) {
+                        Popup(
+                            popupPositionProvider = customPosition,
+                            onDismissRequest = { bulkAdd = false }
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .background(
+                                        LocalCustomColors.current.textField,
+                                        RoundedCornerShape(8.dp))
+                                    .clickable(null, null) { clickToAdd = true; bulkAdd = false
+                                        filterViewModel.getPositionTrigger(); navigateToBulkAdd() }
+                                    .widthIn(max = width * 2f)
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.bulk_add_title),
+                                    fontWeight = FontWeight.SemiBold,
+                                    autoSize = TextAutoSize.StepBased(11.sp, 14.sp),
+                                    maxLines = 1,
+                                    lineHeight = 1.em,
+                                    color = onPrimaryLight
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
@@ -664,8 +733,10 @@ private fun BottomBarButton(
     showIndicator: () -> Boolean = { false },
     indicatorColor: () -> Color = { Color.Transparent },
     borderColor: () -> Color = { Color.Transparent },
+    onLongClick: (() -> Unit)? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+
     Box(modifier
         .padding(2.dp)
         .clip(RoundedCornerShape(25))
@@ -685,15 +756,22 @@ private fun BottomBarButton(
             }
 
             CompositionLocalProvider(LocalRippleConfiguration provides null) {
-                IconButton(
-                    onClick = onClick,
-                    interactionSource = interactionSource,
-                    enabled = enabled()
+                Box(
+                    modifier = Modifier
+                        .requiredSize(48.dp)
+                        .clip(CircleShape)
+                        .combinedClickable(
+                            interactionSource, null, enabled(), role = Role.Button,
+                            onClick = onClick, onLongClick = onLongClick
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = icon()),
                         contentDescription = title(),
-                        modifier = Modifier.requiredSize(26.dp).offset(y = (-8).dp),
+                        modifier = Modifier
+                            .requiredSize(26.dp)
+                            .offset(y = (-8).dp),
                         tint = color()
                     )
                 }
@@ -701,7 +779,9 @@ private fun BottomBarButton(
 
             Text(
                 text = title(),
-                modifier = Modifier.offset(y = 13.dp).widthIn(max = 56.dp),
+                modifier = Modifier
+                    .offset(y = 13.dp)
+                    .widthIn(max = 56.dp),
                 autoSize = TextAutoSize.StepBased(9.sp, 11.sp),
                 maxLines = 1,
                 lineHeight = 1.em,

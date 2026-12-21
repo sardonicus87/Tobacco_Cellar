@@ -40,6 +40,7 @@ fun HomeScreen(
     navigateToStats: () -> Unit,
     navigateToDates: () -> Unit,
     navigateToAddEntry: () -> Unit,
+    navigateToBulkAdd: () -> Unit,
     navigateToEditEntry: (Int) -> Unit,
     navigateToBulkEdit: () -> Unit,
     navigateToCsvImport: () -> Unit,
@@ -112,6 +113,7 @@ fun HomeScreen(
                 navigateToDates = navigateToDates,
                 navigateToStats = navigateToStats,
                 navigateToAddEntry = navigateToAddEntry,
+                navigateToBulkAdd = navigateToBulkAdd,
                 currentDestination = HomeDestination
             )
         }

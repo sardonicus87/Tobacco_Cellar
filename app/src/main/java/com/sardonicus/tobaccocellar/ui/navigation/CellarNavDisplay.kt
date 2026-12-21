@@ -42,6 +42,8 @@ import com.sardonicus.tobaccocellar.ui.aboutChangelog.ChangelogScreen
 import com.sardonicus.tobaccocellar.ui.aboutChangelog.changelogEntries
 import com.sardonicus.tobaccocellar.ui.addEditItems.AddEntryScreen
 import com.sardonicus.tobaccocellar.ui.addEditItems.AddEntryViewModel
+import com.sardonicus.tobaccocellar.ui.addEditItems.BulkAddScreen
+import com.sardonicus.tobaccocellar.ui.addEditItems.BulkAddViewModel
 import com.sardonicus.tobaccocellar.ui.addEditItems.EditEntryScreen
 import com.sardonicus.tobaccocellar.ui.addEditItems.EditEntryViewModel
 import com.sardonicus.tobaccocellar.ui.blendDetails.BlendDetailsScreen
@@ -145,6 +147,7 @@ fun CellarNavigation(
                     navigateToStats = { navigator.navigate(StatsDestination) },
                     navigateToDates = { navigator.navigate(DatesDestination) },
                     navigateToAddEntry = { navigator.navigate(AddEntryDestination) },
+                    navigateToBulkAdd = { navigator.navigate(BulkAddDestination) },
                     navigateToEditEntry = { navigator.navigate(EditEntryDestination(it)) },
                     navigateToBulkEdit = { navigator.navigate(BulkEditDestination) },
                     navigateToCsvImport = {
@@ -248,6 +251,19 @@ fun CellarNavigation(
                         navigator.goBack()
                     },
                     twoColumnTabs = twoColumnTabs,
+                    viewModel = viewModel
+                )
+            }
+
+            is BulkAddDestination -> NavEntry(key, metadata = paneInfo) {
+                val viewModel: BulkAddViewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer { BulkAddViewModel(filterVM, itemsRepo, prefsRepo, app) }
+                    }
+                )
+
+                BulkAddScreen(
+                    navigateBack = { navigator.goBack() },
                     viewModel = viewModel
                 )
             }

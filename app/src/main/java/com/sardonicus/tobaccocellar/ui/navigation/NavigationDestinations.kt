@@ -81,6 +81,11 @@ data class EditEntryDestination(val itemsId: Int) : NavKey, PaneInfo {
 }
 
 @Serializable
+data object BulkAddDestination : NavKey, PaneInfo {
+    override val paneType = PaneType.NONE
+}
+
+@Serializable
 data object BulkEditDestination : NavKey, PaneInfo {
     override val paneType = PaneType.NONE
 }
