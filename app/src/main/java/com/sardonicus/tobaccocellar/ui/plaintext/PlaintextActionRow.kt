@@ -99,13 +99,13 @@ fun PlaintextActionRow(
     val coroutineScope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
 
-    val buttonAlpha by animateFloatAsState(if (expanded) 1f else .5f, tween(300))
-    val buttonColor by animateColorAsState(if (expanded) LocalCustomColors.current.homeHeaderBg
+    val buttonAlpha = animateFloatAsState(if (expanded) 1f else .5f, tween(300))
+    val buttonColor = animateColorAsState(if (expanded) LocalCustomColors.current.homeHeaderBg
         else LocalCustomColors.current.whiteBlack)
-    val borderColor by animateColorAsState(if (expanded) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .5f)
+    val borderColor = animateColorAsState(if (expanded) MaterialTheme.colorScheme.secondaryContainer.copy(alpha = .5f)
         else MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
-    val backgroundAlpha by animateFloatAsState(if (expanded) 1f else 0f, tween(250))
-    val iconRotation by animateFloatAsState(if (expanded) 180f else -0f, tween(450))
+    val backgroundAlpha = animateFloatAsState(if (expanded) 1f else 0f, tween(250))
+    val iconRotation = animateFloatAsState(if (expanded) 180f else -0f, tween(450))
 
     SideEffect(plainList) { if (plainList.isBlank() && expanded) { toggleActionRow() } }
 
@@ -113,10 +113,10 @@ fun PlaintextActionRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .background(
-                LocalCustomColors.current.homeHeaderBg.copy(alpha = backgroundAlpha),
+                LocalCustomColors.current.homeHeaderBg.copy(alpha = backgroundAlpha.value),
                 RoundedCornerShape(8.dp)
             )
-            .border(1.dp, borderColor, RoundedCornerShape(8.dp))
+            .border(1.dp, borderColor.value, RoundedCornerShape(8.dp))
             .padding(end = if (expanded) 8.dp else 0.dp)
     ) {
         CompositionLocalProvider(LocalRippleConfiguration provides null) {
@@ -126,17 +126,17 @@ fun PlaintextActionRow(
                 enabled = plainList.isNotBlank(),
                 modifier = Modifier
                     .size(40.dp)
-                    .graphicsLayer { alpha = buttonAlpha }
+                    .graphicsLayer { alpha = buttonAlpha.value }
                     .onGloballyPositioned { actionRowBounds(it) },
                 colors = IconButtonDefaults.iconButtonColors(
                     contentColor = MaterialTheme.colorScheme.onBackground,
-                    containerColor = buttonColor
+                    containerColor = buttonColor.value
                 )
             ) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_left),
                     contentDescription = if (expanded) "Hide Action Row" else "Show Action Row",
-                    modifier = Modifier.graphicsLayer { rotationZ = iconRotation },
+                    modifier = Modifier.graphicsLayer { rotationZ = iconRotation.value },
                 )
             }
         }
