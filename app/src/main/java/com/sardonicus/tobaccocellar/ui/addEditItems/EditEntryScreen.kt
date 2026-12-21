@@ -108,7 +108,7 @@ fun EditEntryScreen(
                             }
                         }
                     },
-                    onDeleteClick = {
+                    onSecondButtonClick = {
                         coroutineScope.launch { viewModel.deleteItem(); navigateBackSkip() }
                     },
                     isEditEntry = true,

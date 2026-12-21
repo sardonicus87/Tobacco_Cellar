@@ -127,7 +127,6 @@ fun AddEntryScreen(
                         }
                     }
                 },
-                isEditEntry = false,
                 navigateToEditEntry = navigateToEditEntry,
                 focusManager = focusManager,
                 modifier = modifier
@@ -151,10 +150,11 @@ fun AddEntryBody(
     addTin: () -> Unit,
     removeTin: (Int) -> Unit,
     onSaveClick: () -> Unit,
-    isEditEntry: Boolean,
     focusManager: FocusManager,
     modifier: Modifier = Modifier,
-    onDeleteClick: () -> Unit = { },
+    isEditEntry: Boolean = false,
+    isBulkAdd: Boolean = false,
+    onSecondButtonClick: () -> Unit = { },
     navigateToEditEntry: (Int) -> Unit = {},
     resetExistState: () -> Unit = {}
 ) {
@@ -198,10 +198,10 @@ fun AddEntryBody(
                 onClick = { onSaveClick() },
                 enabled = itemUiState.isEntryValid,
                 shape = MaterialTheme.shapes.small,
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(text = if (!isEditEntry) stringResource(R.string.save_v2) else stringResource(R.string.update_v2))
+                val text = if (isEditEntry) stringResource(R.string.update_v2) else stringResource(R.string.save_v2)
+                Text(text = text)
             }
             if (isEditEntry) {
                 Button(
@@ -224,11 +224,18 @@ fun AddEntryBody(
                 }
                 if (deleteConfirm) {
                     DeleteConfirmationDialog(
-                        onDeleteConfirm = { deleteConfirm = false; onDeleteClick() },
+                        onDeleteConfirm = { deleteConfirm = false; onSecondButtonClick() },
                         onDeleteCancel = { deleteConfirm = false },
                         modifier = Modifier.padding(0.dp)
                     )
                 }
+            } else if (isBulkAdd) {
+                Button(
+                    onClick = { onSecondButtonClick() },
+                    enabled = true,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text(text = stringResource(R.string.done_v2)) }
             } else { Spacer(Modifier.height(40.dp)) }
         }
     }
