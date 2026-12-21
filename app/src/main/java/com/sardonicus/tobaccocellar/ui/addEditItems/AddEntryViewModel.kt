@@ -8,8 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sardonicus.tobaccocellar.data.ItemsComponentsCrossRef
-import com.sardonicus.tobaccocellar.data.ItemsFlavoringCrossRef
 import com.sardonicus.tobaccocellar.data.ItemsRepository
 import com.sardonicus.tobaccocellar.data.PreferencesRepo
 import com.sardonicus.tobaccocellar.data.multiDeviceSync.SyncStateManager
@@ -64,7 +62,10 @@ class AddEntryViewModel(
                 combine(
                     snapshotFlow { itemUiState.itemDetails.brand.toCleanString() },
                     snapshotFlow { itemUiState.itemDetails.blend.toCleanString() }
-                ) { itemUiState.itemDetails }.collectLatest { updateUiState(itemUiState.itemDetails) }
+                ) { itemUiState.itemDetails }.collectLatest {
+                    val valid = validateInput(itemUiState.itemDetails, itemUiState.itemDetails.tinDetailsList) { tabErrorState = it }
+                    if (itemUiState.isEntryValid != valid) itemUiState = itemUiState.copy(isEntryValid = valid)
+                }
             }
         }
     }
@@ -73,7 +74,9 @@ class AddEntryViewModel(
     fun updateUiState(itemDetails: ItemDetails) {
         val updatedDetails = if (itemDetails.syncTins) {
             val syncedTins = calculateSyncTinsDetails(itemDetails.tinDetailsList, tinConversion.value)
-            itemUiState.itemDetails.quantityString.setTextAndPlaceCursorAtEnd("$syncedTins")
+            if (itemDetails.quantity != syncedTins) {
+                itemUiState.itemDetails.quantityString.setTextAndPlaceCursorAtEnd("$syncedTins")
+            }
             itemDetails.copy(quantity = syncedTins)
         } else { itemDetails }
 
@@ -114,47 +117,18 @@ class AddEntryViewModel(
 
     suspend fun checkItemExistsOnSave() {
         val transferId = itemsRepository.getItemIdByIndex(itemUiState.itemDetails.brand.toCleanString(), itemUiState.itemDetails.blend.toCleanString())
-        existState.value =
-            ExistState(
-                exists = transferId != null,
-                transferId = transferId ?: 0
-            )
+        existState.value = ExistState(exists = transferId != null, transferId = transferId ?: 0)
     }
 
-    fun resetExistState() {
-        existState.value =
-            ExistState(
-                exists = false,
-                transferId = 0
-            )
-    }
+    fun resetExistState() { existState.value = ExistState(exists = false, transferId = 0) }
 
 
     /** save to database **/
     suspend fun saveItem() {
-        if (validateInput(itemUiState.itemDetails, itemUiState.itemDetails.tinDetailsList) { }) {
+        if (validateInput(itemUiState.itemDetails, itemUiState.itemDetails.tinDetailsList)) {
             SyncStateManager.schedulingPaused = true
 
-            val components = itemUiState.itemDetails.componentString.toCleanString().toComponents(autoCompleteData.components)
-            val flavoring = itemUiState.itemDetails.flavoringString.toCleanString().toFlavoring(autoCompleteData.flavorings)
-            val lastModified = System.currentTimeMillis()
-            val itemDetails = itemUiState.itemDetails.copy(lastModified = lastModified)
-
-            val savedItemId = itemsRepository.insertItem(itemDetails.toItem())
-
-            components.forEach {
-                val componentId = itemsRepository.getComponentIdByName(it.componentName) ?: itemsRepository.insertComponent(it).toInt()
-                itemsRepository.insertComponentsCrossRef(ItemsComponentsCrossRef(itemId = savedItemId.toInt(), componentId = componentId))
-            }
-            flavoring.forEach {
-                val flavoringId = itemsRepository.getFlavoringIdByName(it.flavoringName) ?: itemsRepository.insertFlavoring(it).toInt()
-                itemsRepository.insertFlavoringCrossRef(ItemsFlavoringCrossRef(itemId = savedItemId.toInt(), flavoringId = flavoringId))
-            }
-
-            itemUiState.itemDetails.tinDetailsList.forEach {
-                val tin = it.copy(lastModified = lastModified).toTin(savedItemId.toInt())
-                itemsRepository.insertTin(tin)
-            }
+            val savedItemId = insertItem(itemUiState.itemDetails, itemsRepository, autoCompleteData)
 
             SyncStateManager.schedulingPaused = false
             itemsRepository.triggerUploadWorker()

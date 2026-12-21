@@ -5,7 +5,11 @@ import androidx.compose.foundation.text.input.TextFieldState
 import com.sardonicus.tobaccocellar.data.Components
 import com.sardonicus.tobaccocellar.data.Flavoring
 import com.sardonicus.tobaccocellar.data.Items
+import com.sardonicus.tobaccocellar.data.ItemsComponentsCrossRef
+import com.sardonicus.tobaccocellar.data.ItemsFlavoringCrossRef
+import com.sardonicus.tobaccocellar.data.ItemsRepository
 import com.sardonicus.tobaccocellar.data.Tins
+import com.sardonicus.tobaccocellar.ui.AutoCompleteData
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.LanguageState
 import com.sardonicus.tobaccocellar.ui.utilities.toCleanString
 import java.text.NumberFormat
@@ -22,7 +26,7 @@ import kotlin.math.roundToInt
 fun validateInput(
     details: ItemDetails,
     tins: List<TinDetails>,
-    onTabErrorUpdate: (TabErrorState) -> Unit
+    onTabErrorUpdate: (TabErrorState) -> Unit = {}
 ): Boolean {
     val validDetails = details.brand.toCleanString().isNotBlank() && details.blend.toCleanString().isNotBlank()
 
@@ -86,6 +90,46 @@ fun calculateSyncTinsDetails(
             }
         }
     }.roundToInt()
+}
+
+
+suspend fun insertItem(
+    itemDetails: ItemDetails,
+    itemsRepository: ItemsRepository,
+    autoCompleteData: AutoCompleteData
+): Long {
+    val components = itemDetails.componentString.toCleanString().toComponents(autoCompleteData.components)
+    val flavoring = itemDetails.flavoringString.toCleanString().toFlavoring(autoCompleteData.flavorings)
+    val lastModified = System.currentTimeMillis()
+    val cleanDetails = itemDetails.copy(lastModified = lastModified)
+
+    val savedItemId = itemsRepository.insertItem(cleanDetails.toItem())
+
+    components.forEach {
+        val componentId = itemsRepository.getComponentIdByName(it.componentName) ?: itemsRepository.insertComponent(it).toInt()
+        itemsRepository.insertComponentsCrossRef(
+            ItemsComponentsCrossRef(
+                itemId = savedItemId.toInt(),
+                componentId = componentId
+            )
+        )
+    }
+    flavoring.forEach {
+        val flavoringId = itemsRepository.getFlavoringIdByName(it.flavoringName) ?: itemsRepository.insertFlavoring(it).toInt()
+        itemsRepository.insertFlavoringCrossRef(
+            ItemsFlavoringCrossRef(
+                itemId = savedItemId.toInt(),
+                flavoringId = flavoringId
+            )
+        )
+    }
+
+    cleanDetails.tinDetailsList.forEach {
+        val tin = it.copy(lastModified = lastModified).toTin(savedItemId.toInt())
+        itemsRepository.insertTin(tin)
+    }
+    return savedItemId
+
 }
 
 

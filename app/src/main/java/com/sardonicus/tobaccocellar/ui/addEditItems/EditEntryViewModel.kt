@@ -108,7 +108,10 @@ class EditEntryViewModel(
                 combine(
                     snapshotFlow { itemUiState.itemDetails.brand.toCleanString() },
                     snapshotFlow { itemUiState.itemDetails.blend.toCleanString() }
-                ) { itemUiState.itemDetails }.collectLatest { updateUiState(itemUiState.itemDetails) }
+                ) { itemUiState.itemDetails }.collectLatest {
+                    val valid = validateInput(itemUiState.itemDetails, itemUiState.itemDetails.tinDetailsList) { tabErrorState = it }
+                    if (itemUiState.isEntryValid != valid) itemUiState = itemUiState.copy(isEntryValid = valid)
+                }
             }
         }
     }
@@ -141,7 +144,9 @@ class EditEntryViewModel(
     fun updateUiState(itemDetails: ItemDetails) {
         val updatedDetails = if (itemDetails.syncTins) {
             val syncedTins = calculateSyncTinsDetails(itemDetails.tinDetailsList, tinConversion.value)
-            itemUiState.itemDetails.quantityString.setTextAndPlaceCursorAtEnd("$syncedTins")
+            if (itemDetails.quantity != syncedTins) {
+                itemUiState.itemDetails.quantityString.setTextAndPlaceCursorAtEnd("$syncedTins")
+            }
             itemDetails.copy(quantity = syncedTins)
         } else { itemDetails }
 
@@ -196,7 +201,7 @@ class EditEntryViewModel(
 
     suspend fun updateItem() {
         val details = itemUiState.itemDetails
-        if (validateInput(details, details.tinDetailsList) { }) {
+        if (validateInput(details, details.tinDetailsList)) {
             SyncStateManager.schedulingPaused = true
 
             val previousCompsSet = originalComponentList.first().map { it.componentName.lowercase() }.toSet()
