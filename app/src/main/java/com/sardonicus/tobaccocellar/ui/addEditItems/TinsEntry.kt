@@ -387,7 +387,7 @@ private fun IndividualTin(
                         modifier = Modifier.fillMaxWidth(),
                         lineLimits = TextFieldLineLimits.SingleLine,
                         trailingIcon = {
-                            if (tinDetails.container.text.length > 4) {
+                            if (tinDetails.container.text.isNotEmpty()) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                                     contentDescription = "Clear",

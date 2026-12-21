@@ -651,7 +651,7 @@ fun BulkEditing(
                             .gridItem(2, fieldCol, 1, 1, Alignment.CenterStart)
                             .fillMaxWidth(),
                         trailingIcon = {
-                            if (editingState.subGenre.text.length > 4) {
+                            if (editingState.subGenre.text.isNotEmpty()) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                                     contentDescription = "Clear",
@@ -682,7 +682,7 @@ fun BulkEditing(
                             .gridItem(3, fieldCol, 1, 1, Alignment.CenterStart)
                             .fillMaxWidth(),
                         trailingIcon = {
-                            if (editingState.cut.text.length > 4) {
+                            if (editingState.cut.text.isNotEmpty()) {
                                 Icon(
                                     imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                                     contentDescription = "Clear",

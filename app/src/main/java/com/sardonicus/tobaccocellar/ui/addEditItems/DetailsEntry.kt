@@ -193,7 +193,7 @@ fun DetailsEntry(
                     }
                 },
                 trailingIcon = {
-                    if (itemDetails.brand.text.length > 4) {
+                    if (itemDetails.brand.text.isNotEmpty()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
@@ -242,7 +242,7 @@ fun DetailsEntry(
                     }
                 },
                 trailingIcon = {
-                    if (itemDetails.blend.text.length > 4) {
+                    if (itemDetails.blend.text.isNotEmpty()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
@@ -293,7 +293,7 @@ fun DetailsEntry(
                     .gridItem(4, field, 1, 1, Alignment.CenterStart)
                     .fillMaxWidth(),
                 trailingIcon = {
-                    if (itemDetails.subGenre.text.length > 4) {
+                    if (itemDetails.subGenre.text.isNotEmpty()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
@@ -323,7 +323,7 @@ fun DetailsEntry(
                     .gridItem(5, field, 1, 1, Alignment.CenterStart)
                     .fillMaxWidth(),
                 trailingIcon = {
-                    if (itemDetails.cut.text.length > 4) {
+                    if (itemDetails.cut.text.isNotEmpty()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
@@ -354,7 +354,7 @@ fun DetailsEntry(
                     .gridItem(6, field, 1, 1, Alignment.CenterStart)
                     .fillMaxWidth(),
                 trailingIcon = {
-                    if (itemDetails.componentString.text.length > 4) {
+                    if (itemDetails.componentString.text.isNotEmpty()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
@@ -398,7 +398,7 @@ fun DetailsEntry(
                     .gridItem(7, field, 1, 1, Alignment.CenterStart)
                     .fillMaxWidth(),
                 trailingIcon = {
-                    if (itemDetails.flavoringString.text.length > 4) {
+                    if (itemDetails.flavoringString.text.isNotEmpty()) {
                         Icon(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",

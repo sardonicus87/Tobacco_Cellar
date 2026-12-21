@@ -703,7 +703,7 @@ private fun PlaintextFormatting(
                         .fillMaxWidth(),
                     lineLimits = TextFieldLineLimits.SingleLine,
                     trailingIcon = {
-                        if (formatString.text.length > 4) {
+                        if (formatString.text.isNotEmpty()) {
                             Icon(
                                 imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                                 contentDescription = "Clear",
@@ -745,6 +745,19 @@ private fun PlaintextFormatting(
                         }
                         .fillMaxWidth(),
                     lineLimits = TextFieldLineLimits.SingleLine,
+                    trailingIcon = {
+                        if (delimiter.text.isNotEmpty()) {
+                            Icon(
+                                imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
+                                contentDescription = "Clear",
+                                modifier = Modifier
+                                    .clickable(null, LocalIndication.current) { formatString.clearText() }
+                                    .alpha(0.66f)
+                                    .size(20.dp)
+                                    .focusable(false)
+                            )
+                        }
+                    },
                     textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
