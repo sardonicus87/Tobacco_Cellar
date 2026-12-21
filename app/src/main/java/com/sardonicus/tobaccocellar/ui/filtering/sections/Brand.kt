@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import com.sardonicus.tobaccocellar.R
 import com.sardonicus.tobaccocellar.ui.FilterViewModel
 import com.sardonicus.tobaccocellar.ui.composables.GlowBox
@@ -173,7 +174,7 @@ private fun BrandFilterSearch(
                     }
                     innerTextField()
                 }
-                if (state.text.length > 3) {
+                if (state.text.isNotEmpty()) {
                     Icon(
                         painter = painterResource(id = R.drawable.clear_24),
                         contentDescription = null,
@@ -534,6 +535,11 @@ private fun SelectedBrandOverflow(
             )
         },
         modifier = modifier,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true,
+            usePlatformDefaultWidth = false
+        ),
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -607,7 +613,7 @@ private fun SelectedBrandOverflow(
         confirmButton = { Button(onDismiss) { Text(stringResource(R.string.close_v2)) } },
         containerColor = MaterialTheme.colorScheme.background,
         titleContentColor = MaterialTheme.colorScheme.onBackground,
-        textContentColor = MaterialTheme.colorScheme.onBackground,
+        textContentColor = MaterialTheme.colorScheme.onBackground
     )
 }
 
