@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateDpAsState
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,7 +54,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -90,42 +91,41 @@ data class TwoPaneScene<T : Any>(
 
     override val content: @Composable (() -> Unit) = {
         val window = LocalWindowInfo.current
-        val density = LocalDensity.current
         val filterViewModel = LocalCellarApplication.current.filterViewModel
 
-        val expandedWidth = remember(window.containerSize, density) { with(density) { window.containerSize.width.toDp() / 2 } }
+        val expandedWidth = remember(window.containerDpSize) { window.containerDpSize.width / 2 }
         var initialComposition = remember { mutableStateOf(true) }
         val secondExpanded by filterViewModel.savedExpanded.collectAsState()
-        var showButton by remember { mutableStateOf(!secondExpanded) }
-        var longDelay by remember { mutableStateOf(true) }
+        var showButton = remember { mutableStateOf(!secondExpanded) }
+        var longDelay = remember { mutableStateOf(true) }
         val focusManager = LocalFocusManager.current
-        var mainFocus by remember { mutableStateOf(false) }
-        var secondFocus by remember { mutableStateOf(false) }
+        var mainFocus = remember { mutableStateOf(false) }
+        var secondFocus = remember { mutableStateOf(false) }
 
         BackHandler(enabled = interceptBack, onBack = onBack)
-        BackHandler(!secondExpanded) { longDelay = false; filterViewModel.saveExpandedState(true) }
-        BackHandler(mainFocus || secondFocus) { focusManager.clearFocus() }
+        BackHandler(!secondExpanded) { longDelay.value = false; filterViewModel.saveExpandedState(true) }
+        BackHandler(mainFocus.value || secondFocus.value) { focusManager.clearFocus() }
 
-        val paneWidth by animateDpAsState(if (secondExpanded) expandedWidth else 32.dp, tween(300))
+        val paneWidth = animateDpAsState(if (secondExpanded) expandedWidth else 32.dp, tween(300))
 
         val atEdge = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding() <= 0.dp
-        val rightPadding by remember(atEdge) { derivedStateOf { if (atEdge) maxOf(12.dp, DeviceCorners.topRight) else 12.dp } }
-        val buttonOffsetTop by animateDpAsState(if (secondExpanded) 12.dp else 0.dp, tween(300))
-        val buttonOffsetEnd by animateDpAsState(if (secondExpanded) rightPadding else 0.dp, tween(300))
+        val rightPadding = remember(atEdge) { derivedStateOf { if (atEdge) maxOf(12.dp, DeviceCorners.topRight) else 12.dp } }
+        val buttonOffsetTop = animateDpAsState(if (secondExpanded) 12.dp else 0.dp, tween(300))
+        val buttonOffsetEnd = animateDpAsState(if (secondExpanded) rightPadding.value else 0.dp, tween(300))
 
-        LaunchedEffect(showButton, secondExpanded) {
-            if (showButton && secondExpanded) {
-                snapshotFlow { paneWidth }.first { it >= expandedWidth }
-                if (longDelay) { delay(3000.milliseconds) }
-                showButton = false
-                longDelay = true
+        LaunchedEffect(showButton.value, secondExpanded) {
+            if (showButton.value && secondExpanded) {
+                snapshotFlow { paneWidth.value }.first { it >= expandedWidth }
+                if (longDelay.value) { delay(3000.milliseconds) }
+                showButton.value = false
+                longDelay.value = true
             }
-            if (!showButton && !secondExpanded) { showButton = true }
+            if (!showButton.value && !secondExpanded) { showButton.value = true }
         }
 
         LaunchedEffect(secondEntry.contentKey) {
             if (!secondExpanded && !initialComposition.value) {
-                longDelay = false; filterViewModel.saveExpandedState(true)
+                longDelay.value = false; filterViewModel.saveExpandedState(true)
             }
         }
 
@@ -161,9 +161,9 @@ data class TwoPaneScene<T : Any>(
                     isMain = true,
                     modifier = Modifier
                         .weight(1f)
-                        .onFocusChanged { mainFocus = it.hasFocus }
-                        .pointerInput(secondFocus) {
-                            if (secondFocus) {
+                        .onFocusChanged { mainFocus.value = it.hasFocus }
+                        .pointerInput(secondFocus.value) {
+                            if (secondFocus.value) {
                                 awaitEachGesture {
                                     val down = awaitFirstDown(pass = PointerEventPass.Initial)
                                     focusManager.clearFocus(); down.consume()
@@ -177,14 +177,14 @@ data class TwoPaneScene<T : Any>(
                     fullBackStack = fullBackStack,
                     isMain = false,
                     modifier = Modifier
-                        .width(paneWidth)
+                        .width(paneWidth.value)
                         .graphicsLayer { clip = true }
-                        .onFocusChanged { secondFocus = it.hasFocus }
-                        .pointerInput(mainFocus, secondExpanded) {
+                        .onFocusChanged { secondFocus.value = it.hasFocus }
+                        .pointerInput(mainFocus.value, secondExpanded) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(pass = PointerEventPass.Initial)
 
-                                if (mainFocus) { focusManager.clearFocus(); down.consume() }
+                                if (mainFocus.value) { focusManager.clearFocus(); down.consume() }
 
                                 if (secondExpanded && !down.isConsumed) {
                                     awaitFirstDown(pass = PointerEventPass.Final)
@@ -192,7 +192,7 @@ data class TwoPaneScene<T : Any>(
                                         withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                                             waitForUpOrCancellation(pass = PointerEventPass.Final) }
                                     if (up != null && !up.isConsumed) {
-                                        showButton = true; up.consume()
+                                        showButton.value = true; up.consume()
                                     }
                                 }
                             }
@@ -202,17 +202,17 @@ data class TwoPaneScene<T : Any>(
             }
 
             AnimatedVisibility(
-                visible = showButton,
+                visible = showButton.value,
                 enter = fadeIn(tween(150)),
                 exit = fadeOut(tween(150)),
                 modifier = Modifier
                     .align(BiasAlignment(1f, -1f))
-                    .offset { IntOffset(-buttonOffsetEnd.roundToPx(), buttonOffsetTop.roundToPx()) }
+                    .offset { IntOffset(-buttonOffsetEnd.value.roundToPx(), buttonOffsetTop.value.roundToPx()) }
             ) {
                 TwoPaneButton(
                     secondExpanded = secondExpanded,
                     toggleSecondPane = {
-                        if (!secondExpanded)  longDelay = false
+                        if (!secondExpanded)  longDelay.value = false
                         filterViewModel.saveExpandedState(!secondExpanded)
                     }
                 )
@@ -325,23 +325,21 @@ private fun TwoPaneButton(
 ) {
     val screenHeight = LocalWindowInfo.current.containerDpSize.height
 
-    val buttonHeight by animateDpAsState(if (secondExpanded) 32.dp else screenHeight, tween(300))
-    val buttonAlpha by animateFloatAsState(if (secondExpanded) .6f else 1f, tween(300))
-    val buttonCorner by animateDpAsState(if (secondExpanded) 4.dp else 0.dp, tween(300))
-    val borderAlpha by animateFloatAsState(if (secondExpanded) .3f else 0f, tween(300))
+    val buttonHeight = animateDpAsState(if (secondExpanded) 32.dp else screenHeight, tween(300))
+    val buttonAlpha = animateFloatAsState(if (secondExpanded) .6f else 1f, tween(300))
+    val buttonCorner = animateDpAsState(if (secondExpanded) 8.dp else 0.dp, tween(300))
+    val borderAlpha = animateFloatAsState(if (secondExpanded) .3f else 0f, tween(300))
+    val buttonColor = animateColorAsState(if (secondExpanded) LocalCustomColors.current.whiteBlack else MaterialTheme.colorScheme.background)
 
     Box(
         modifier = modifier
             .width(32.dp)
-            .height(buttonHeight)
-            .background(
-                LocalCustomColors.current.whiteBlack.copy(alpha = buttonAlpha),
-                RoundedCornerShape(buttonCorner)
-            )
+            .height(buttonHeight.value)
+            .background(buttonColor.value.copy(alpha = buttonAlpha.value), RoundedCornerShape(buttonCorner.value))
             .border(
                 1.dp,
-                LocalCustomColors.current.whiteBlackInverted.copy(alpha = borderAlpha),
-                RoundedCornerShape(buttonCorner)
+                LocalCustomColors.current.whiteBlackInverted.copy(alpha = borderAlpha.value),
+                RoundedCornerShape(buttonCorner.value)
             )
             .clickable(indication = null, interactionSource = null) { toggleSecondPane() },
         contentAlignment = Alignment.Center
@@ -368,7 +366,7 @@ private fun TwoPaneButton(
             Icon(
                 painter = painterResource(id = it),
                 contentDescription = null,
-                tint = LocalCustomColors.current.whiteBlackInverted.copy(alpha = buttonAlpha)
+                tint = LocalCustomColors.current.whiteBlackInverted.copy(alpha = buttonAlpha.value)
             )
         }
     }
