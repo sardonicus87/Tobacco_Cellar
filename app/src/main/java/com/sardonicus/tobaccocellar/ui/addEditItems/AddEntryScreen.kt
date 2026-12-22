@@ -1,6 +1,5 @@
 package com.sardonicus.tobaccocellar.ui.addEditItems
 
-import android.annotation.SuppressLint
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
@@ -43,6 +42,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -56,7 +56,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun AddEntryScreen(
     modifier: Modifier = Modifier,
@@ -71,10 +70,9 @@ fun AddEntryScreen(
     val focusManager = LocalFocusManager.current
 
     val imeOpen = WindowInsets.isImeVisible
-    val short = LocalConfiguration.current.screenHeightDp <= HEIGHT_DP_MEDIUM_LOWER_BOUND
+    val short = LocalWindowInfo.current.containerDpSize.height.value.toInt() <= HEIGHT_DP_MEDIUM_LOWER_BOUND
     val shouldCollapse by remember(twoColumnTabs, imeOpen, short) { derivedStateOf { !twoColumnTabs && imeOpen && short } }
-    val topBarHeight by animateDpAsState(if (shouldCollapse) 0.dp else 56.dp, tween(250))
-
+    val topBarHeight = animateDpAsState(if (shouldCollapse) 0.dp else 56.dp, tween(250))
 
     DisposableEffect(Unit) { onDispose { focusManager.clearFocus() } }
 
@@ -85,8 +83,8 @@ fun AddEntryScreen(
         topBar = {
             Box(Modifier
                 .fillMaxWidth()
-                .height(topBarHeight)
-                .graphicsLayer { translationY = topBarHeight.toPx() - 56.dp.toPx() }
+                .height(topBarHeight.value)
+                .graphicsLayer { translationY = topBarHeight.value.toPx() - 56.dp.toPx() }
             ) {
                 CellarTopAppBar(
                     title = stringResource(R.string.add_entry_title_v2),

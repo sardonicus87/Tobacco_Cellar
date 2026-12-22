@@ -1,6 +1,5 @@
 package com.sardonicus.tobaccocellar.ui.addEditItems
 
-import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -26,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -39,7 +38,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@SuppressLint("ConfigurationScreenWidthHeight")
 @Composable
 fun EditEntryScreen(
     modifier: Modifier = Modifier,
@@ -54,9 +52,9 @@ fun EditEntryScreen(
     val focusManager = LocalFocusManager.current
 
     val imeOpen = WindowInsets.isImeVisible
-    val short = LocalConfiguration.current.screenHeightDp <= HEIGHT_DP_MEDIUM_LOWER_BOUND
+    val short = LocalWindowInfo.current.containerDpSize.height.value.toInt() <= HEIGHT_DP_MEDIUM_LOWER_BOUND
     val shouldCollapse by remember(twoColumnTabs, imeOpen, short) { derivedStateOf { !twoColumnTabs && imeOpen && short } }
-    val topBarHeight by animateDpAsState(if (shouldCollapse) 0.dp else 56.dp, tween(durationMillis = 250))
+    val topBarHeight = animateDpAsState(if (shouldCollapse) 0.dp else 56.dp, tween(durationMillis = 250))
 
 
     DisposableEffect(Unit) { onDispose { focusManager.clearFocus() } }
@@ -68,8 +66,8 @@ fun EditEntryScreen(
         topBar = {
             Box(Modifier
                 .fillMaxWidth()
-                .height(topBarHeight)
-                .graphicsLayer { translationY = topBarHeight.toPx() - 56.dp.toPx() }
+                .height(topBarHeight.value)
+                .graphicsLayer { translationY = topBarHeight.value.toPx() - 56.dp.toPx() }
             ) {
                 CellarTopAppBar(
                     title = stringResource(R.string.edit_entry_title_v2),
