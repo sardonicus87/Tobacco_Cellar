@@ -1,6 +1,5 @@
 package com.sardonicus.tobaccocellar.ui.filtering
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,18 +30,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.window.core.layout.WindowSizeClass.Companion.HEIGHT_DP_EXPANDED_LOWER_BOUND
 import com.sardonicus.tobaccocellar.ui.BottomSheetState
 import com.sardonicus.tobaccocellar.ui.FilterViewModel
 
-@SuppressLint("ConfigurationScreenWidthHeight")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterSheet(
@@ -55,11 +52,11 @@ fun FilterSheet(
 
     val focusManager = LocalFocusManager.current
     DisposableEffect(Unit) { onDispose { focusManager.clearFocus() } }
-    val windowHeight = LocalConfiguration.current.screenHeightDp
+    val windowHeight = LocalWindowInfo.current.containerDpSize.height.value.toInt()
     val window = LocalView.current
 
     if (bottomSheetState == BottomSheetState.OPENED && !twoPaneAllowed) {
-        val tall: Boolean by remember(windowHeight) { derivedStateOf { windowHeight >= HEIGHT_DP_EXPANDED_LOWER_BOUND } }
+        val tall: Boolean by remember(windowHeight) { derivedStateOf { windowHeight >= 1200 } }
         val density = LocalDensity.current
         val displayCutout = WindowInsets.displayCutout.getTop(density)
         val navigation = WindowInsets.navigationBars.getBottom(density).toFloat()
