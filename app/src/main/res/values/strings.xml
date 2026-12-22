@@ -8,6 +8,7 @@
     <string name="dates_title_v2">Dates</string>
     <string name="add_entry_title_v2">Add Entry</string>
     <string name="edit_entry_title_v2">Edit Entry</string>
+    <string name="bulk_add_title">Bulk Add</string>
     <string name="csv_import_title_v2">CSV Import Wizard</string>
     <string name="import_results_title_v2">CSV Import Results</string>
     <string name="import_help_v2">CSV Import Help</string>
@@ -203,6 +204,9 @@
     <string name="expand_ellipsis_v2">Expand…</string>
     <string name="select_date_v2">Select a date</string>
     <string name="clear_date_v2">Clear Date</string>
+    <string name="bulk_add_snackbar">\"%1$s - %2$s\" saved!</string>
+    <string name="show_saved">Show Saved (%d)</string>
+    <string name="clear_all_fields">Clear All Fields</string>
 
 
     <!-- Batch Edit strings -->
