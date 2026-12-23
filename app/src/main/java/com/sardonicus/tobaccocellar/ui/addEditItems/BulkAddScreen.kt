@@ -28,7 +28,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,11 +70,12 @@ fun BulkAddScreen(
     val focusManager = LocalFocusManager.current
 
     val imeOpen = WindowInsets.isImeVisible
-    val short = LocalWindowInfo.current.containerDpSize.height.value.toInt() <= HEIGHT_DP_MEDIUM_LOWER_BOUND
-    val shouldCollapse by remember(twoColumnTabs, imeOpen, short) { derivedStateOf { !twoColumnTabs && imeOpen && short } }
+    val window = LocalWindowInfo.current
+    val short = window.containerDpSize.height.value.toInt() <= HEIGHT_DP_MEDIUM_LOWER_BOUND
+    val shouldCollapse = !twoColumnTabs && imeOpen && short
     val topBarHeight = animateDpAsState(if (shouldCollapse) 0.dp else 56.dp, tween(250))
 
-    DisposableEffect(Unit) { onDispose { focusManager.clearFocus() } }
+    DisposableEffect(Unit) { onDispose { focusManager.clearFocus(); viewModel.finishBulkAdd() } }
 
     val autoComplete by LocalCellarApplication.current.filterViewModel.autoComplete.collectAsState()
     val loading by viewModel.loading.collectAsState()
@@ -180,7 +180,7 @@ private fun BulkAddHeader(
         ) { Text(stringResource(R.string.show_saved, savedItems.size)) }
 
         TextButton(clearAll, Modifier.heightIn(32.dp, Dp.Unspecified), contentPadding = PaddingValues(12.dp, 4.dp)) {
-            Text(stringResource(R.string.clear_all_fields)) }
+            Text(stringResource(R.string.clear_form)) }
     }
 }
 
