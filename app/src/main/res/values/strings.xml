@@ -206,7 +206,7 @@
     <string name="clear_date_v2">Clear Date</string>
     <string name="bulk_add_snackbar">\"%1$s - %2$s\" saved!</string>
     <string name="show_saved">Show Saved (%d)</string>
-    <string name="clear_all_fields">Clear All Fields</string>
+    <string name="clear_form">Clear Form</string>
 
 
     <!-- Batch Edit strings -->
@@ -929,6 +929,8 @@
     <string name="help_adding1_v2">Items can be added in one of two ways: by tapping the \"Add\" button
         in the navigation bar, or by importing a CSV file through the top bar overflow menu. For more
         information on adding items by CSV, please see the \"Help\" section on the CSV import screen.</string>
+    <string name="help_adding1_b">The \"Add\" option in the navigation bar can be tapped for a
+        single-entry add, or long-pressed for a bulk add option (more below).</string>
     <string name="help_adding2_v2">There are three tabs on the add entry screen that are self-explanatory.
         Please see the \"Adding Tins\" section for more details on the tins tab.</string>
     <string name="help_adding3_v2">All entries require a unique combination of \"Brand\" and \"Blend\".
@@ -948,6 +950,22 @@
         the text field in order to leave an item unrated.</string>
     <string name="help_adding7_v2">When adding components or flavorings, please separate each with a
         comma. For example: \"virginia, burley, perique\".</string>
+    <string name="help_adding8">The \"Bulk Add\" option takes you to the same Add/Edit Entry form,
+        but with an additional button when finished with the adding (though standard back-navigation
+        also works). In this version of the form, clicking \"Save\" does not automatically return the
+        user to the Cellar screen, but each entry is immediately saved.</string>
+    <string name="help_adding9">NOTICE: clicking the \"Done\" button does NOT save the currently
+        entered form information.</string>
+    <string name="help_adding10">After saving the current entry, the \"Blend\", \"Notes\", and
+        \"Rating\" fields as well as any added tins on the \"Tins\" tab get cleared, all remaining
+        fields remain filled-in with the values from the previous entry. This is meant to be a
+        quality-of-life feature to prevent having to navigate back to the Add Entry screen to enter
+        multiple entries.</string>
+    <string name="help_adding11">This screen additionally includes a small header area with two
+        buttons, one which tracks the number of saved entries and displays a list of everything saved
+        so-far, while the other will clear the entire entry form (details, notes and tins, does not
+        clear previously entered items, all of which are already saved in the database).</string>
+
 
     <string name="help_editing1_v2">Entries can be edited by long-pressing the entry in the cellar
         screen, using the batch edit option in the top bar menu, tapping edit on the details screen,

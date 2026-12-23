@@ -403,6 +403,11 @@ private fun AddingItems(
             softWrap = true,
         )
         Text(
+            text = stringResource(R.string.help_adding1_b),
+            modifier = Modifier,
+            softWrap = true,
+        )
+        Text(
             text = stringResource(R.string.help_adding2_v2),
             softWrap = true
         )
@@ -422,9 +427,26 @@ private fun AddingItems(
             text = stringResource(R.string.help_adding6_v2),
             softWrap = true
         )
-
         Text(
             text = stringResource(R.string.help_adding7_v2),
+            softWrap = true
+        )
+        Text(
+            text = stringResource(R.string.help_adding8),
+            softWrap = true
+        )
+        Text(
+            text = stringResource(R.string.help_adding9),
+            modifier = Modifier.padding(horizontal = 12.dp),
+            fontWeight = FontWeight.SemiBold,
+            softWrap = true
+        )
+        Text(
+            text = stringResource(R.string.help_adding10),
+            softWrap = true
+        )
+        Text(
+            text = stringResource(R.string.help_adding11),
             softWrap = true
         )
     }
@@ -454,6 +476,7 @@ private fun EditingItems(
         Text(
             text = stringResource(R.string.help_editing4_v2),
             modifier = Modifier.padding(horizontal = 12.dp),
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.error,
             softWrap = true
         )
