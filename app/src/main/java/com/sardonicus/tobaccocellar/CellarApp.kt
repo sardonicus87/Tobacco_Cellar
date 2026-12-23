@@ -666,8 +666,7 @@ fun CellarBottomAppBar(
                             layoutDirection: LayoutDirection,
                             popupContentSize: IntSize
                         ): IntOffset {
-                        //    val x = anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2
-                            val x = anchorBounds.left - anchorBounds.width / 4 // popupContentSize.width
+                            val x = anchorBounds.left - anchorBounds.width / 4
                             val spacing = with(density) { 4.dp.toPx() }.toInt()
                             val y = anchorBounds.top - popupContentSize.height - spacing
                             return IntOffset(x, y)
