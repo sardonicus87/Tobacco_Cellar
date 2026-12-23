@@ -14,6 +14,39 @@ val changelogEntries = listOf(
     ),
 
     ChangelogEntryData(
+        versionCode = 72,
+        versionNumber = "6.0.4",
+        buildDate = "23 Dec, 2026",
+        changes = listOf(
+            "New Feature, Bulk Add: on Cellar screen, long-press the \"Add\" button and select " +
+                    "\"Bulk Add\". This will take you to a special version of the Add Entry " +
+                    "screen that keeps most fields pre-filled with whatever was previously entered. " +
+                    "The blend, rating, notes, and tins list will clear between each save. Saving " +
+                    "here does not automatically navigate back to the Cellar screen. A header has " +
+                    "two buttons, one to track what you've saved so far and one to clear the entry " +
+                    "form."
+        ),
+        improvements = listOf(
+            "Text entry fields with a clear button: button appears when any length of text is " +
+                    "entered (rather than four characters).",
+            "Various minor UI and performance improvements."
+        ),
+        bugFixes = listOf(
+            "Add/Edit screen: potentially fixed a crash related to using sync tin quantity on " +
+                    "\"Details\" tab.",
+            "Stats Screen: fixed a bug where when extra data is collated into an \"Other\" " +
+                    "category and the slice for it is thin, the \"(Other)\" in the side-list was " +
+                    "incorrectly positioned."
+        ),
+        releaseNotes = listOf(
+            "New Feature Bulk Add: on Cellar screen, long-press the \"Add\" button and select " +
+                    "\"Bulk Add\". This will take you to a special version of the Add Entry " +
+                    "screen that that allows for adding multiple entries much faster. More " +
+                    "details can be found in the full changelog or the \"Help/FAQ\" section."
+        )
+    ),
+
+    ChangelogEntryData(
         versionCode = 71,
         versionNumber = "6.0.3",
         buildDate = "11 Dec, 2026",
