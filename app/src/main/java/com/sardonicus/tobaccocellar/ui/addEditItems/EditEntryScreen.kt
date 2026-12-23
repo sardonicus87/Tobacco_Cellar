@@ -52,10 +52,10 @@ fun EditEntryScreen(
     val focusManager = LocalFocusManager.current
 
     val imeOpen = WindowInsets.isImeVisible
-    val short = LocalWindowInfo.current.containerDpSize.height.value.toInt() <= HEIGHT_DP_MEDIUM_LOWER_BOUND
+    val window = LocalWindowInfo.current
+    val short = window.containerDpSize.height.value.toInt() <= HEIGHT_DP_MEDIUM_LOWER_BOUND
     val shouldCollapse by remember(twoColumnTabs, imeOpen, short) { derivedStateOf { !twoColumnTabs && imeOpen && short } }
-    val topBarHeight = animateDpAsState(if (shouldCollapse) 0.dp else 56.dp, tween(durationMillis = 250))
-
+    val topBarHeight = animateDpAsState(if (shouldCollapse) 0.dp else 56.dp, tween(250))
 
     DisposableEffect(Unit) { onDispose { focusManager.clearFocus() } }
 
