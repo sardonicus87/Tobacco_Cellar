@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -97,7 +98,6 @@ import com.sardonicus.tobaccocellar.ui.utilities.autoSizeMarquee
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.LanguageState
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.stripControlCharTransform
 import com.sardonicus.tobaccocellar.ui.utilities.localizedToDouble
-import com.sardonicus.tobaccocellar.ui.utilities.rememberAnyDragged
 import com.sardonicus.tobaccocellar.ui.utilities.toCleanString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -212,8 +212,18 @@ private fun IndividualTin(
         val cellarSource = remember { MutableInteractionSource() }
         val openSource = remember { MutableInteractionSource() }
 
-        val anyDragged = rememberAnyDragged(labelSource, containerSource, manufactureSource, cellarSource, openSource)
-        SideEffect(anyDragged) { fieldDragged(anyDragged) }
+        val label = labelSource.collectIsDraggedAsState()
+        val contain = containerSource.collectIsDraggedAsState()
+        val manuf = manufactureSource.collectIsDraggedAsState()
+        val cellar = cellarSource.collectIsDraggedAsState()
+        val open = openSource.collectIsDraggedAsState()
+
+        LaunchedEffect(Unit, Dispatchers.Default) {
+            combine(
+                snapshotFlow { label.value }, snapshotFlow { contain.value }, snapshotFlow { manuf.value },
+                snapshotFlow { cellar.value }, snapshotFlow { open.value }
+            ) { it[0] || it[1] || it[2] || it[3] || it[4] }.collectLatest { fieldDragged(it) }
+        }
 
         LaunchedEffect(tinDetails, Dispatchers.Default) {
             combine(

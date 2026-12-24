@@ -10,6 +10,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -72,6 +73,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -125,8 +127,9 @@ import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.getLocalizedTy
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.safeString
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.stripControlCharTransform
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.toLtr
-import com.sardonicus.tobaccocellar.ui.utilities.rememberAnyDragged
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 
 @Composable
 fun BulkEditScreen(
@@ -566,8 +569,18 @@ fun BulkEditing(
                     val cutSource = remember { MutableInteractionSource() }
                     val compSource = remember { MutableInteractionSource() }
                     val flavorSource = remember { MutableInteractionSource() }
-                    val anyDragging = rememberAnyDragged(subgenreSource, cutSource, compSource, flavorSource)
-                    SideEffect(anyDragging, Dispatchers.Default) { isDragging(anyDragging) }
+
+                    val subD = subgenreSource.collectIsDraggedAsState()
+                    val cutD = cutSource.collectIsDraggedAsState()
+                    val compD = compSource.collectIsDraggedAsState()
+                    val flavorD = flavorSource.collectIsDraggedAsState()
+
+                    LaunchedEffect(Unit, Dispatchers.Default) {
+                        combine(
+                            snapshotFlow { subD.value }, snapshotFlow { cutD.value }, snapshotFlow { compD.value },
+                            snapshotFlow { flavorD.value }
+                        ) { it[0] || it[1] || it[2] || it[3] }.collectLatest { isDragging(it) }
+                    }
 
                     RowLabel(
                         text = stringResource(R.string.type_label_v2),

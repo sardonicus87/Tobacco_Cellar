@@ -19,6 +19,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -142,11 +143,11 @@ import com.sardonicus.tobaccocellar.ui.theme.LocalCustomColors
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.LanguageState
 import com.sardonicus.tobaccocellar.ui.utilities.localizationUtil.stripControlCharTransform
 import com.sardonicus.tobaccocellar.ui.utilities.localizedToDouble
-import com.sardonicus.tobaccocellar.ui.utilities.rememberAnyDragged
 import com.sardonicus.tobaccocellar.ui.utilities.toCleanString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import java.text.DecimalFormatSymbols
 import kotlin.time.Duration.Companion.milliseconds
@@ -657,8 +658,14 @@ private fun PlaintextFormatting(
 
         val formatSource = remember { MutableInteractionSource() }
         val delimSource = remember { MutableInteractionSource() }
-        val anyDragging = rememberAnyDragged(formatSource, delimSource)
-        SideEffect(anyDragging, Dispatchers.Default) { isDragged(anyDragging) }
+
+        val fDrag = formatSource.collectIsDraggedAsState()
+        val dDrag = delimSource.collectIsDraggedAsState()
+
+        LaunchedEffect(Unit, Dispatchers.Default) {
+            combine(snapshotFlow { fDrag.value }, snapshotFlow { dDrag.value }) { it[0] || it[1] }
+                .collectLatest { isDragged(it) }
+        }
 
         Grid(
             modifier = Modifier
