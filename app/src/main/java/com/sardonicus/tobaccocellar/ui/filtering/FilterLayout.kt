@@ -246,6 +246,7 @@ private fun PagerLayout(
             .height(383.dp),
         userScrollEnabled = true,
         verticalAlignment = Alignment.Top,
+        overscrollEffect = null
     ) { page ->
         when (page) {
             0 -> { PageOne(filterViewModel) }
@@ -255,6 +256,7 @@ private fun PagerLayout(
                 .padding(bottom = 24.dp)) }
         }
     }
+
 }
 
 data class IndicatorSizes(val current: Dp, val other: Dp)
