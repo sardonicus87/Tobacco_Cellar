@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -56,6 +55,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -130,7 +130,9 @@ fun DeviceSyncDialog(
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        modifier = Modifier.padding(0.dp).heightIn(max = 350.dp),
+        modifier = Modifier
+            .padding(0.dp)
+            .heightIn(max = 350.dp),
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!acknowledgement) {
@@ -165,7 +167,10 @@ fun DeviceSyncDialog(
                     val checkOffset = remember { with(density) { 14.sp.toDp() } }
 
                     Box {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column(
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             Spacer(Modifier.height(4.dp))
                             // Enable Sync
                             Box {
@@ -269,88 +274,104 @@ fun DeviceSyncDialog(
                                         checked = allowMobileData,
                                         onCheckedChange = { onAllowMobileData(it) },
                                         enabled = deviceSync && !debouncedLoading,
-                                        modifier = Modifier.scale(.6f).padding(start = 10.dp).onGloballyPositioned {
-                                            switchWidth = with(density) { it.size.width.toDp() }
-                                        },
+                                        modifier = Modifier
+                                            .scale(.6f)
+                                            .padding(start = 10.dp)
+                                            .onGloballyPositioned {
+                                                switchWidth = with(density) { it.size.width.toDp() }
+                                            },
                                         colors = SwitchDefaults.colors()
                                     )
                                 }
                             }
 
-                            // Manual Sync
-                            Row(
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                                 modifier = Modifier
                                     .height(IntrinsicSize.Min)
                                     .fillMaxWidth()
                             ) {
-                                Column(
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                    modifier = Modifier.weight(1f)
+                                // Manual Sync
+                                TextButton(
+                                    onClick = { onManualSync() },
+                                    enabled = deviceSync && accountLinked && connectionEnabled && !debouncedLoading,
+                                    contentPadding = PaddingValues(8.dp, 3.dp),
+                                    modifier = Modifier
+                                        .heightIn(28.dp, 28.dp)
+                                        .padding(end = switchWidth)
                                 ) {
-                                    TextButton(
-                                        onClick = { onManualSync() },
-                                        enabled = deviceSync && accountLinked && connectionEnabled && !debouncedLoading,
-                                        contentPadding = PaddingValues(8.dp, 3.dp),
-                                        modifier = Modifier.heightIn(28.dp, 28.dp)
+                                    Text(
+                                        text = stringResource(R.string.multi_device_manual_sync_v2),
+                                        maxLines = 1,
+                                        autoSize = TextAutoSize.StepBased(13.sp, 15.sp, 0.1.sp)
+                                    )
+                                }
+
+                                // Clear remote data
+                                TextButton(
+                                    onClick = { clearRemoteData() },
+                                    enabled = accountLinked && connectionEnabled && !debouncedLoading,
+                                    contentPadding = PaddingValues(8.dp, 3.dp),
+                                    modifier = Modifier
+                                        .heightIn(28.dp, 28.dp)
+                                        .padding(end = switchWidth)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.multi_device_clear_remote_v2),
+                                        maxLines = 1,
+                                        autoSize = TextAutoSize.StepBased(13.sp, 15.sp, 0.1.sp)
+                                    )
+                                }
+
+                                // Clear Login
+                                TextButton(
+                                    onClick = { clearLoginState(); onDeviceSync(false) },
+                                    enabled = accountLinked && !debouncedLoading,
+                                    contentPadding = PaddingValues(8.dp, 3.dp),
+                                    modifier = Modifier.heightIn(28.dp, 28.dp).padding(end = switchWidth)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.multi_device_sign_out_v2),
+                                        maxLines = 1,
+                                        autoSize = TextAutoSize.StepBased(13.sp, 15.sp, 0.1.sp),
+                                        modifier = Modifier.alpha(if (accountLinked) 1f else 0f)
+                                    )
+                                }
+                                if (!email.isNullOrBlank()) {
+                                    Box(
+                                        Modifier.fillMaxWidth().offset(y= (-6).dp).padding(horizontal = 16.dp),
+                                        Alignment.TopCenter
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.multi_device_manual_sync_v2),
+                                            text = "($email)",
                                             maxLines = 1,
-                                            autoSize = TextAutoSize.StepBased(13.sp, 15.sp, 0.1.sp)
+                                            autoSize = TextAutoSize.StepBased(11.sp, 13.sp, 0.1.sp),
+                                            overflow = TextOverflow.MiddleEllipsis,
+                                            modifier = Modifier.alpha(.68f)
                                         )
                                     }
+                                }
 
-                                    // Clear remote data
+                                // notification
+                                if (deviceSync && !signingIn && !disconnectFailure && !syncNotificationEnabled) {
                                     TextButton(
-                                        onClick = { clearRemoteData() },
-                                        enabled = accountLinked && connectionEnabled && !debouncedLoading,
-                                        contentPadding = PaddingValues(8.dp, 3.dp),
-                                        modifier = Modifier.heightIn(28.dp, 28.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.multi_device_clear_remote_v2),
-                                            maxLines = 1,
-                                            autoSize = TextAutoSize.StepBased(13.sp, 15.sp, 0.1.sp)
-                                        )
-                                    }
-
-                                    // Clear Login
-                                    TextButton(
-                                        onClick = { clearLoginState(); onDeviceSync(false) },
+                                        onClick = {
+                                            launchedFromApp = true
+                                            requestNotificationPermission(context, notificationManager, permissionLauncher, CellarApplication.SYNC_NOTIFICATION) },
                                         enabled = accountLinked && !debouncedLoading,
                                         contentPadding = PaddingValues(8.dp, 3.dp),
-                                        modifier = Modifier.heightIn(28.dp, 28.dp)
+                                        modifier = Modifier
+                                            .heightIn(28.dp, 28.dp)
+                                            .padding(end = switchWidth)
                                     ) {
                                         Text(
-                                            text = stringResource(R.string.multi_device_sign_out_v2),
+                                            text = stringResource(R.string.multi_device_enable_notification_v2),
                                             maxLines = 1,
                                             autoSize = TextAutoSize.StepBased(13.sp, 15.sp, 0.1.sp),
                                             modifier = Modifier.alpha(if (accountLinked) 1f else 0f)
                                         )
                                     }
-
-                                    // notification
-                                    if (deviceSync && !signingIn && !disconnectFailure && !syncNotificationEnabled) {
-                                        TextButton(
-                                            onClick = {
-                                                launchedFromApp = true
-                                                requestNotificationPermission(context, notificationManager, permissionLauncher, CellarApplication.SYNC_NOTIFICATION) },
-                                            enabled = accountLinked && !debouncedLoading,
-                                            contentPadding = PaddingValues(8.dp, 3.dp),
-                                            modifier = Modifier.heightIn(28.dp, 28.dp)
-                                        ) {
-                                            Text(
-                                                text = stringResource(R.string.multi_device_enable_notification_v2),
-                                                maxLines = 1,
-                                                autoSize = TextAutoSize.StepBased(13.sp, 15.sp, 0.1.sp),
-                                                modifier = Modifier.alpha(if (accountLinked) 1f else 0f)
-                                            )
-                                        }
-                                    }
                                 }
-                                Spacer(Modifier.width(switchWidth))
                             }
                         }
                         if (debouncedLoading) { LoadingIndicator(Modifier.matchParentSize(), center = true) }
