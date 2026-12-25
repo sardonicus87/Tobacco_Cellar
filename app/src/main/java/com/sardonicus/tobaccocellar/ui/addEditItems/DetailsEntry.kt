@@ -161,17 +161,17 @@ fun DetailsEntry(
             val componentsSource = remember { MutableInteractionSource() }
             val flavoringSource = remember { MutableInteractionSource() }
 
-            val brandDrag = brandSource.collectIsDraggedAsState()
-            val blendDrag = blendSource.collectIsDraggedAsState()
-            val subgenreDrag = subgenreSource.collectIsDraggedAsState()
-            val cutDrag = cutSource.collectIsDraggedAsState()
-            val componentsDrag = componentsSource.collectIsDraggedAsState()
-            val flavoringDrag = flavoringSource.collectIsDraggedAsState()
+            val brandDrag by brandSource.collectIsDraggedAsState()
+            val blendDrag by blendSource.collectIsDraggedAsState()
+            val subgenreDrag by subgenreSource.collectIsDraggedAsState()
+            val cutDrag by cutSource.collectIsDraggedAsState()
+            val componentsDrag by componentsSource.collectIsDraggedAsState()
+            val flavoringDrag by flavoringSource.collectIsDraggedAsState()
 
             LaunchedEffect(Unit, Dispatchers.Default) {
                 combine(
-                    snapshotFlow { brandDrag.value }, snapshotFlow { blendDrag.value }, snapshotFlow { subgenreDrag.value },
-                    snapshotFlow { cutDrag.value }, snapshotFlow { componentsDrag.value }, snapshotFlow { flavoringDrag.value }
+                    snapshotFlow { brandDrag }, snapshotFlow { blendDrag }, snapshotFlow { subgenreDrag },
+                    snapshotFlow { cutDrag }, snapshotFlow { componentsDrag }, snapshotFlow { flavoringDrag }
                 ) { it[0] || it[1] || it[2] || it[3] || it[4] || it[5] }.collectLatest { fieldDragged(it) }
             }
 
@@ -263,10 +263,7 @@ fun DetailsEntry(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
                             modifier = Modifier
-                                .clickable(
-                                    null,
-                                    LocalIndication.current
-                                ) { itemDetails.blend.clearText() }
+                                .clickable(null, LocalIndication.current) { itemDetails.blend.clearText() }
                                 .alpha(0.66f)
                                 .size(20.dp)
                                 .focusable(false)
@@ -317,10 +314,7 @@ fun DetailsEntry(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
                             modifier = Modifier
-                                .clickable(
-                                    null,
-                                    LocalIndication.current
-                                ) { itemDetails.subGenre.clearText() }
+                                .clickable(null, LocalIndication.current) { itemDetails.subGenre.clearText() }
                                 .alpha(0.66f)
                                 .size(20.dp)
                                 .focusable(false)
@@ -350,10 +344,7 @@ fun DetailsEntry(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
                             modifier = Modifier
-                                .clickable(
-                                    null,
-                                    LocalIndication.current
-                                ) { itemDetails.cut.clearText() }
+                                .clickable(null, LocalIndication.current) { itemDetails.cut.clearText() }
                                 .alpha(0.66f)
                                 .size(20.dp)
                                 .focusable(false)
@@ -384,10 +375,7 @@ fun DetailsEntry(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
                             modifier = Modifier
-                                .clickable(
-                                    null,
-                                    LocalIndication.current
-                                ) { itemDetails.componentString.clearText() }
+                                .clickable(null, LocalIndication.current) { itemDetails.componentString.clearText() }
                                 .alpha(0.66f)
                                 .size(20.dp)
                                 .focusable(false)
@@ -431,10 +419,7 @@ fun DetailsEntry(
                             imageVector = ImageVector.vectorResource(id = R.drawable.clear_24),
                             contentDescription = "Clear",
                             modifier = Modifier
-                                .clickable(
-                                    null,
-                                    LocalIndication.current
-                                ) { itemDetails.flavoringString.clearText() }
+                                .clickable(null, LocalIndication.current) { itemDetails.flavoringString.clearText() }
                                 .alpha(0.66f)
                                 .size(20.dp)
                                 .focusable(false)
@@ -597,9 +582,7 @@ fun DetailsEntry(
                                     .hoverable(syncSource)
                                     .clickable(syncSource, null) {
                                         onValueChange(
-                                            itemDetails.copy(
-                                                syncTins = !itemDetails.syncTins
-                                            )
+                                            itemDetails.copy(syncTins = !itemDetails.syncTins)
                                         )
                                     }
                             ) {
@@ -610,10 +593,7 @@ fun DetailsEntry(
                                         modifier = Modifier
                                             .fillMaxHeight()
                                             .width(40.dp)
-                                            .clickable(
-                                                syncSource,
-                                                null
-                                            ) { coroutineScope.launch { tooltipState.show() } }
+                                            .clickable(syncSource, null) { coroutineScope.launch { tooltipState.show() } }
                                     ) {
                                         Image(
                                             painter = painterResource(id = R.drawable.help_outline),
@@ -664,10 +644,7 @@ fun DetailsEntry(
                                         modifier = Modifier
                                             .fillMaxHeight()
                                             .width(40.dp)
-                                            .clickable(
-                                                syncSource,
-                                                null
-                                            ) { coroutineScope.launch { tooltipState.show() } }
+                                            .clickable(syncSource, null) { coroutineScope.launch { tooltipState.show() } }
                                     ) {
                                         Image(
                                             painter = painterResource(id = R.drawable.help_outline),

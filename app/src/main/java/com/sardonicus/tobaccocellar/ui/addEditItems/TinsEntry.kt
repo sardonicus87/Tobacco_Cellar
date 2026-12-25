@@ -212,16 +212,16 @@ private fun IndividualTin(
         val cellarSource = remember { MutableInteractionSource() }
         val openSource = remember { MutableInteractionSource() }
 
-        val label = labelSource.collectIsDraggedAsState()
-        val contain = containerSource.collectIsDraggedAsState()
-        val manuf = manufactureSource.collectIsDraggedAsState()
-        val cellar = cellarSource.collectIsDraggedAsState()
-        val open = openSource.collectIsDraggedAsState()
+        val label by labelSource.collectIsDraggedAsState()
+        val contain by containerSource.collectIsDraggedAsState()
+        val manuf by manufactureSource.collectIsDraggedAsState()
+        val cellar by cellarSource.collectIsDraggedAsState()
+        val open by openSource.collectIsDraggedAsState()
 
         LaunchedEffect(Unit, Dispatchers.Default) {
             combine(
-                snapshotFlow { label.value }, snapshotFlow { contain.value }, snapshotFlow { manuf.value },
-                snapshotFlow { cellar.value }, snapshotFlow { open.value }
+                snapshotFlow { label }, snapshotFlow { contain }, snapshotFlow { manuf },
+                snapshotFlow { cellar }, snapshotFlow { open }
             ) { it[0] || it[1] || it[2] || it[3] || it[4] }.collectLatest { fieldDragged(it) }
         }
 

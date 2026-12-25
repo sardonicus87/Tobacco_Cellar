@@ -223,7 +223,6 @@ fun BulkEditBody(
     }
 
     var unfocusedFieldScroll by remember { mutableStateOf(false) }
-
     var anythingFocused by remember { mutableStateOf(false) }
 
     BackHandler(anythingFocused) { focusManager.clearFocus() }
@@ -570,15 +569,15 @@ fun BulkEditing(
                     val compSource = remember { MutableInteractionSource() }
                     val flavorSource = remember { MutableInteractionSource() }
 
-                    val subD = subgenreSource.collectIsDraggedAsState()
-                    val cutD = cutSource.collectIsDraggedAsState()
-                    val compD = compSource.collectIsDraggedAsState()
-                    val flavorD = flavorSource.collectIsDraggedAsState()
+                    val subD by subgenreSource.collectIsDraggedAsState()
+                    val cutD by cutSource.collectIsDraggedAsState()
+                    val compD by compSource.collectIsDraggedAsState()
+                    val flavorD by flavorSource.collectIsDraggedAsState()
 
                     LaunchedEffect(Unit, Dispatchers.Default) {
                         combine(
-                            snapshotFlow { subD.value }, snapshotFlow { cutD.value }, snapshotFlow { compD.value },
-                            snapshotFlow { flavorD.value }
+                            snapshotFlow { subD }, snapshotFlow { cutD }, snapshotFlow { compD },
+                            snapshotFlow { flavorD }
                         ) { it[0] || it[1] || it[2] || it[3] }.collectLatest { isDragging(it) }
                     }
 

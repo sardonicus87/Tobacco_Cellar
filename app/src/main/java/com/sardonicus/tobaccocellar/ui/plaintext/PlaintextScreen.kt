@@ -659,11 +659,11 @@ private fun PlaintextFormatting(
         val formatSource = remember { MutableInteractionSource() }
         val delimSource = remember { MutableInteractionSource() }
 
-        val fDrag = formatSource.collectIsDraggedAsState()
-        val dDrag = delimSource.collectIsDraggedAsState()
+        val fDrag by formatSource.collectIsDraggedAsState()
+        val dDrag by delimSource.collectIsDraggedAsState()
 
         LaunchedEffect(Unit, Dispatchers.Default) {
-            combine(snapshotFlow { fDrag.value }, snapshotFlow { dDrag.value }) { it[0] || it[1] }
+            combine(snapshotFlow { fDrag }, snapshotFlow { dDrag }) { it[0] || it[1] }
                 .collectLatest { isDragged(it) }
         }
 
