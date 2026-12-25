@@ -14,6 +14,21 @@ val changelogEntries = listOf(
     ),
 
     ChangelogEntryData(
+        versionCode = 73,
+        versionNumber = "6.0.5",
+        buildDate = "25 Dec, 2026",
+        improvements = listOf(
+            "Settings Multi-Device Sync: dialog now shows the associated e-mail when logged-in.",
+            "Various minor UI and performance improvements."
+        ),
+        bugFixes = listOf(
+            "Add/Edit Entry, Bulk Edit Screens: fixed the broken tab/page scrolling (again) when " +
+                    "attempting to change pages by flicking when that flick lands on a text field.",
+            "Filter Bottom Sheet, somewhat fixed a bug where pages would bounce when flicking pages."
+        )
+    ),
+
+    ChangelogEntryData(
         versionCode = 72,
         versionNumber = "6.0.4",
         buildDate = "23 Dec, 2026",
