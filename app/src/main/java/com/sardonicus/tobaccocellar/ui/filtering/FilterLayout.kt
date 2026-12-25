@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -239,6 +240,13 @@ private fun PagerLayout(
         )
     }
 
+    val overscroll =
+        when (pagerState.currentPage) {
+            0 -> if (pagerState.settledPage == 0) rememberOverscrollEffect() else null
+            2 -> if (pagerState.settledPage == 2) rememberOverscrollEffect() else null
+            else -> null
+        }
+
     HorizontalPager(
         state = pagerState,
         modifier = Modifier
@@ -246,7 +254,7 @@ private fun PagerLayout(
             .height(383.dp),
         userScrollEnabled = true,
         verticalAlignment = Alignment.Top,
-        overscrollEffect = null
+        overscrollEffect = overscroll
     ) { page ->
         when (page) {
             0 -> { PageOne(filterViewModel) }
@@ -256,7 +264,6 @@ private fun PagerLayout(
                 .padding(bottom = 24.dp)) }
         }
     }
-
 }
 
 data class IndicatorSizes(val current: Dp, val other: Dp)
@@ -287,9 +294,9 @@ private fun PagerIndicator(
                     .clip(CircleShape)
                     .background(color)
                     .size(size)
-                    .clickable(
-                        indication = LocalIndication.current, interactionSource = null
-                    ) { animationScope.launch { pagerState.animateScrollToPage(it) } }
+                    .clickable(null, LocalIndication.current) {
+                        animationScope.launch { pagerState.animateScrollToPage(it) }
+                    }
             )
         }
     }
